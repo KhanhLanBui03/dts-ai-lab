@@ -12,7 +12,7 @@ from chung import GATEWAY, GOC
 
 DICH_VU = {"Model Foundry Local": 5273, "AI Gateway": 4000, "MCP server": 8000, "Open WebUI": 3000,
            "n8n": 5678, "Phoenix": 6006, "Dify": 8088,
-           "DTS AI Studio": 8100}
+           "Noventiq AI Studio": 8100}
 BAT_BUOC = {"Model Foundry Local", "AI Gateway", "MCP server"}
 
 

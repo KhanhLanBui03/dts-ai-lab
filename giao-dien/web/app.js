@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================================
-   DTS Foundry Local Studio — Bilingual (VI / EN) Interactive Flagship Console
+   Noventiq Foundry Local Studio — Bilingual (VI / EN) Interactive Flagship Console
    ========================================================================== */
 
 const $ = (s) => document.querySelector(s);
@@ -24,6 +24,7 @@ const I18N = {
     pageKnowledge: "Kho Kiến Thức",
     pageMonitor: "Giám sát & Chi phí",
     pageEval: "Nghiệm thu",
+    pageUsers: "Người dùng & Phân quyền",
     themeLight: "Sáng",
     themeDark: "Tối",
     demoOn: "Demo ON",
@@ -79,7 +80,7 @@ const I18N = {
     heroDescOff: "Khởi động Foundry Local để tải, nạp và chuyển đổi các model LLM/Embedding trực tiếp trên máy của bạn mà không cần Internet.",
     btnOpenPlayground: "Mở AI Playground",
     btnManageHub: "Quản lý Model Hub",
-    btnAssistant: "Trợ lý DTS",
+    btnAssistant: "Trợ lý Noventiq",
     specHardware: "Phần cứng máy trạm",
     specMemory: "Bộ nhớ hệ thống",
     specContextDevice: "Ngữ cảnh / Thiết bị",
@@ -129,7 +130,7 @@ const I18N = {
     sortName: "Tên A → Z",
     viewGrid: "Thẻ",
     viewTable: "Bảng",
-    lmBanner: "Model chat của DTS hiện đang lấy từ LM Studio ({id}). Để chuyển lại Foundry Local, chạy ./lab.sh dung-foundry.",
+    lmBanner: "Model chat của Noventiq hiện đang lấy từ LM Studio ({id}). Để chuyển lại Foundry Local, chạy ./lab.sh dung-foundry.",
     memTitle: "Bộ nhớ & Danh mục Foundry Local",
     memSub: "{cached}/{total} model đã tải ({disk} trên đĩa) · {loaded} model đang nạp RAM",
     memUsing: "Đang dùng: {size}",
@@ -148,7 +149,7 @@ const I18N = {
     specTask: "Tác vụ",
     downloadingCache: "Đang tải xuống bộ nhớ đệm local...",
     btnDownload: "Tải về",
-    btnUseDts: "Dùng cho DTS",
+    btnUseDts: "Dùng cho Noventiq",
     btnUnload: "Gỡ khỏi RAM",
     btnLoad: "Nạp RAM",
     btnTryNow: "Thử ngay",
@@ -156,11 +157,11 @@ const I18N = {
     actSwitching: "Đang chuyển...",
     actUnloading: "Đang gỡ...",
     actLoading: "Đang nạp...",
-    toastSwitched: "DTS đã chuyển sang {name}",
+    toastSwitched: "Noventiq đã chuyển sang {name}",
     toastDownloading: "Đang tải {name} về máy...",
     toastLoaded: "Đã nạp {name} vào RAM",
     toastUnloaded: "Đã gỡ {name} khỏi RAM",
-    modalSwitchTitle: "Chuyển DTS sang {name}?",
+    modalSwitchTitle: "Chuyển Noventiq sang {name}?",
     modalSwitchBody1: "Foundry Local sẽ gỡ model chat hiện tại khỏi RAM, nạp model mới và tự động cập nhật AI Gateway.",
     modalSwitchBody2: "Trong vài chục giây chuyển đổi, Trợ lý và Playground sẽ tạm gián đoạn. Sau khi đổi xong nên chạy lại Nghiệm thu (Lab 8).",
     modalSwitchOk: "Chuyển model ngay",
@@ -264,7 +265,7 @@ const I18N = {
     maxTokLabel: "Giới hạn độ dài (Max tokens)",
     paramsNote: "Thay đổi có hiệu lực ngay từ lượt gửi tiếp theo. Playground chat trực tiếp với model, không gọi công cụ MCP.",
     presets: [
-      { ten: "Trợ lý DTS", prompt: "Bạn là trợ lý chuyên nghiệp của công ty DTS. Trả lời bằng tiếng Việt rõ ràng, súc tích và trình bày bằng Markdown." },
+      { ten: "Trợ lý Noventiq", prompt: "Bạn là trợ lý chuyên nghiệp của công ty Noventiq. Trả lời bằng tiếng Việt rõ ràng, súc tích và trình bày bằng Markdown." },
       { ten: "Kỹ sư lập trình", prompt: "Bạn là kỹ sư phần mềm cao cấp. Giải thích ngắn gọn, đưa ví dụ code sạch và tối ưu bằng Markdown." },
       { ten: "Tóm tắt báo cáo", prompt: "Tóm tắt nội dung thành 3–5 gạch đầu dòng súc tích, làm nổi bật con số và hành động cần làm." },
       { ten: "Dịch Anh – Việt", prompt: "Dịch tự nhiên, chuẩn xác ngữ cảnh doanh nghiệp sang tiếng Việt hoặc tiếng Anh theo yêu cầu." },
@@ -276,11 +277,11 @@ const I18N = {
     ],
 
     // Agent Studio
-    agentTitle: "Agent Studio · Trợ lý DTS",
+    agentTitle: "Agent Studio · Trợ lý Noventiq",
     agentSub: "Tương tác với Agent kết nối MCP server, quan sát từng lần gọi công cụ và phê duyệt hành động nhạy cảm.",
     btnNewSession: "Phiên mới",
-    agentPlaceholder: "Hỏi về ngày phép, ticket CNTT, quy định DTS hoặc yêu cầu tạo đơn nghỉ...",
-    agentEmptyTitle: "Trợ lý DTS · MCP Agent Studio",
+    agentPlaceholder: "Hỏi về ngày phép, ticket CNTT, quy định Noventiq hoặc yêu cầu tạo đơn nghỉ...",
+    agentEmptyTitle: "Trợ lý Noventiq · MCP Agent Studio",
     agentEmptySub: "Agent tự động chọn công cụ MCP phù hợp để tra cứu SQLite & RAG. Mọi lệnh ghi dữ liệu đều dừng lại chờ bạn phê duyệt.",
     agentThinking: "Agent đang suy luận & gọi công cụ...",
     toolCallLabel: "Gọi công cụ",
@@ -290,7 +291,7 @@ const I18N = {
     toolOutput: "Kết quả MCP trả về",
     toolNoExec: "Không thực thi",
     apprTitle: "Yêu cầu phê duyệt ghi dữ liệu",
-    apprSub: "Công cụ này sẽ thay đổi dữ liệu trong hệ thống DTS. Kiểm tra kỹ tham số trước khi xác nhận:",
+    apprSub: "Công cụ này sẽ thay đổi dữ liệu trong hệ thống Noventiq. Kiểm tra kỹ tham số trước khi xác nhận:",
     btnApprove: "Phê duyệt & Thực thi",
     btnReject: "Từ chối",
     apprApproved: "Bạn đã phê duyệt",
@@ -330,13 +331,13 @@ const I18N = {
     ragTop1: "Top-1 chính xác",
     ragTop3: "Top-3 chính xác",
     btnPublishRag: "Phê duyệt & Đưa vào dùng",
-    toastPublished: "Đã cập nhật kho kiến thức mới cho Trợ lý DTS!",
+    toastPublished: "Đã cập nhật kho kiến thức mới cho Trợ lý Noventiq!",
     ragBlocked: "Bản mới tìm kiếm kém hơn nên bị chặn xuất bản:",
     ragUnindexed: "Chưa tạo chỉ mục vector (rag/chi-muc.npz). Đang hiển thị bản xem trước từ file Markdown gốc — chạy ./lab.sh 5 để lập chỉ mục.",
     ragKpiFiles: "Số tệp tài liệu",
     ragKpiChunks: "Tổng số đoạn (Chunks)",
     ragKpiVersions: "Bản sao lưu có thể lùi",
-    ragSearchPlaceholder: "Lọc nhanh nội dung trong các quy định DTS...",
+    ragSearchPlaceholder: "Lọc nhanh nội dung trong các quy định Noventiq...",
     ragChunksBadge: "{n} đoạn",
     ragEmptySearch: "Không tìm thấy đoạn quy định nào khớp từ khóa.",
 
@@ -344,6 +345,8 @@ const I18N = {
     monTitle: "Giám sát & Chi phí",
     monSub: "Theo dõi trạng thái các dịch vụ AI cục bộ, lưu lượng token, độ trễ phản hồi và ngân sách theo từng ứng dụng.",
     btnUpdateMetrics: "Cập nhật số liệu",
+    autoRefreshOn: "Tự cập nhật 5s",
+    autoRefreshOff: "Đã tạm dừng",
     monSvcTitle: "Trạng thái dịch vụ",
     monSvcRunning: "{on}/{tot} đang hoạt động",
     monOn: "Bật",
@@ -383,6 +386,54 @@ const I18N = {
     colDetails: "Chi tiết thực tế",
     badgePass: "Đạt",
     badgeFail: "Hỏng",
+    loginTitle: "Đăng nhập Noventiq Foundry Studio",
+    loginSub: "Quản trị model AI cục bộ, Agent MCP & Kho Kiến Thức",
+    loginUser: "Tên đăng nhập",
+    loginUserPh: "admin",
+    loginPass: "Mật khẩu",
+    loginPassPh: "Nhập mật khẩu...",
+    loginBtn: "Đăng nhập",
+    loginBusy: "Đang xác thực...",
+    loginHint: "Tài khoản quản trị chính: admin. Liên hệ Admin để được cấp tài khoản.",
+    logoutBtn: "Đăng xuất",
+    logoutDone: "Đã đăng xuất khỏi Noventiq Foundry Studio",
+    loggedInAs: "Đã đăng nhập",
+    cmdLogout: "Đăng xuất khỏi phiên làm việc",
+    cmdAccountHint: "Tài khoản",
+    cmdChangePw: "Đổi mật khẩu tài khoản hiện tại",
+    sessionExpired: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+    roleAdmin: "Admin",
+    roleOperator: "Vận hành",
+    roleViewer: "Người dùng",
+    roleAdminDesc: "Toàn quyền: quản lý user, đăng ký/xóa model đĩa, cấu hình Foundry, sửa prompt Agent & RAG.",
+    roleOpDesc: "Vận hành AI: tải/nạp/gỡ/chuyển model, cập nhật chỉ mục RAG, Playground, Agent, Giám sát.",
+    roleViewDesc: "Sử dụng AI: chat AI Playground, hỏi Agent Studio, xem danh sách model & đọc tài liệu RAG.",
+    usersTitle: "Người dùng & Phân quyền (RBAC)",
+    usersSub: "Quản lý tài khoản đăng nhập Noventiq Foundry Studio và kiểm soát quyền truy cập từng nhóm chức năng.",
+    btnAddUser: "Thêm người dùng",
+    btnChangePw: "Đổi mật khẩu",
+    colUser: "Tài khoản",
+    colName: "Họ tên",
+    colRole: "Vai trò",
+    colActive: "Trạng thái",
+    colCreated: "Ngày tạo",
+    stActive: "Hoạt động",
+    stLocked: "Đã khóa",
+    badgeRootAdmin: "Admin chính",
+    userNewTitle: "Tạo tài khoản mới",
+    userEditTitle: "Chỉnh sửa tài khoản · {u}",
+    userPassNew: "Mật khẩu (tối thiểu 6 ký tự)",
+    userPassOpt: "Đặt mật khẩu mới (để trống nếu giữ nguyên)",
+    userActiveLbl: "Cho phép tài khoản đăng nhập",
+    userCreated: "Đã tạo tài khoản {u}",
+    userUpdated: "Đã cập nhật tài khoản {u}",
+    userDelTitle: "Xóa tài khoản {u}?",
+    userDelBody: "Tài khoản này sẽ bị xóa vĩnh viễn và đăng xuất ngay khỏi mọi phiên đang mở.",
+    userDelDone: "Đã xóa tài khoản {u}",
+    pwOld: "Mật khẩu hiện tại",
+    pwNew: "Mật khẩu mới (tối thiểu 6 ký tự)",
+    pwSaved: "Đã đổi mật khẩu thành công",
+    noPermBanner: "Vai trò hiện tại ({role}) chỉ có quyền xem tại mục này.",
   },
   en: {
     brandSub: "Local AI Studio",
@@ -397,6 +448,7 @@ const I18N = {
     pageKnowledge: "Knowledge Base",
     pageMonitor: "Monitoring & FinOps",
     pageEval: "Evaluations",
+    pageUsers: "Users & Roles",
     themeLight: "Light",
     themeDark: "Dark",
     demoOn: "Demo ON",
@@ -452,7 +504,7 @@ const I18N = {
     heroDescOff: "Start Foundry Local to download, load, and hot-swap local LLMs and embedding models completely offline.",
     btnOpenPlayground: "Open AI Playground",
     btnManageHub: "Manage Model Hub",
-    btnAssistant: "DTS Assistant",
+    btnAssistant: "Noventiq Assistant",
     specHardware: "Workstation Hardware",
     specMemory: "System Memory",
     specContextDevice: "Context / Runtime",
@@ -502,7 +554,7 @@ const I18N = {
     sortName: "Name A → Z",
     viewGrid: "Cards",
     viewTable: "Table",
-    lmBanner: "DTS chat model is currently served from LM Studio ({id}). Run ./lab.sh dung-foundry to switch back to Foundry Local.",
+    lmBanner: "Noventiq chat model is currently served from LM Studio ({id}). Run ./lab.sh dung-foundry to switch back to Foundry Local.",
     memTitle: "Foundry Local Memory & Catalog",
     memSub: "{cached}/{total} downloaded ({disk} on disk) · {loaded} currently loaded in RAM",
     memUsing: "In RAM: {size}",
@@ -510,7 +562,7 @@ const I18N = {
     modelEmpty: "No models match the current filter.",
     stDownloadErr: "Download failed",
     stDownloading: "Downloading {pct}%",
-    stServing: "Serving DTS",
+    stServing: "Serving Noventiq",
     stInRam: "Loaded in RAM",
     stCached: "Downloaded",
     stNotCached: "Not downloaded",
@@ -521,7 +573,7 @@ const I18N = {
     specTask: "Task",
     downloadingCache: "Downloading to local Foundry cache...",
     btnDownload: "Download",
-    btnUseDts: "Use for DTS",
+    btnUseDts: "Use for Noventiq",
     btnUnload: "Unload RAM",
     btnLoad: "Load RAM",
     btnTryNow: "Try now",
@@ -529,11 +581,11 @@ const I18N = {
     actSwitching: "Switching...",
     actUnloading: "Unloading...",
     actLoading: "Loading...",
-    toastSwitched: "DTS switched active model to {name}",
+    toastSwitched: "Noventiq switched active model to {name}",
     toastDownloading: "Downloading {name}...",
     toastLoaded: "Loaded {name} into RAM",
     toastUnloaded: "Unloaded {name} from RAM",
-    modalSwitchTitle: "Switch DTS to {name}?",
+    modalSwitchTitle: "Switch Noventiq to {name}?",
     modalSwitchBody1: "Foundry Local will unload the current chat model from RAM, load the new model, and automatically reload AI Gateway.",
     modalSwitchBody2: "Playground and Agent responses will pause briefly during the swap. Re-run Acceptance Eval (Lab 8) afterwards.",
     modalSwitchOk: "Switch Model",
@@ -637,7 +689,7 @@ const I18N = {
     maxTokLabel: "Max Output Tokens",
     paramsNote: "Changes take effect on the next turn. Playground chats directly with the model without invoking MCP tools.",
     presets: [
-      { ten: "DTS Assistant", prompt: "You are a helpful internal enterprise assistant for DTS. Respond clearly and concisely in Markdown." },
+      { ten: "Noventiq Assistant", prompt: "You are a helpful internal enterprise assistant for Noventiq. Respond clearly and concisely in Markdown." },
       { ten: "Senior Engineer", prompt: "You are a senior software engineer. Provide clean, idiomatic code examples and concise explanations in Markdown." },
       { ten: "Exec Summary", prompt: "Summarize the input into 3–5 crisp bullet points highlighting key metrics and action items." },
       { ten: "EN ↔ VI Translator", prompt: "Translate naturally and accurately between English and Vietnamese for enterprise communication." },
@@ -649,11 +701,11 @@ const I18N = {
     ],
 
     // Agent Studio
-    agentTitle: "Agent Studio · DTS Assistant",
+    agentTitle: "Agent Studio · Noventiq Assistant",
     agentSub: "Interact with the MCP-powered agent, inspect every tool call payload, and approve sensitive write operations.",
     btnNewSession: "New Session",
     agentPlaceholder: "Ask about employee leave balance, IT tickets, company policies, or request leave...",
-    agentEmptyTitle: "DTS Assistant · MCP Agent Studio",
+    agentEmptyTitle: "Noventiq Assistant · MCP Agent Studio",
     agentEmptySub: "The agent selects MCP tools automatically for SQLite & RAG lookups. All write actions pause for human approval.",
     agentThinking: "Agent reasoning & invoking tools...",
     toolCallLabel: "Tool Call",
@@ -663,7 +715,7 @@ const I18N = {
     toolOutput: "MCP Tool Output",
     toolNoExec: "Not executed",
     apprTitle: "Approval Required for Write Action",
-    apprSub: "This tool will modify records in the DTS database. Review the parameters carefully before confirming:",
+    apprSub: "This tool will modify records in the Noventiq database. Review the parameters carefully before confirming:",
     btnApprove: "Approve & Execute",
     btnReject: "Reject",
     apprApproved: "Approved by you",
@@ -703,7 +755,7 @@ const I18N = {
     ragTop1: "Top-1 Accuracy",
     ragTop3: "Top-3 Accuracy",
     btnPublishRag: "Approve & Publish Index",
-    toastPublished: "Published updated knowledge index to DTS Assistant!",
+    toastPublished: "Published updated knowledge index to Noventiq Assistant!",
     ragBlocked: "Publish blocked because retrieval score regressed on:",
     ragUnindexed: "Vector index (rag/chi-muc.npz) is not built yet. Showing preview from raw Markdown files — run ./lab.sh 5 to index.",
     ragKpiFiles: "Policy Files",
@@ -717,6 +769,8 @@ const I18N = {
     monTitle: "Monitoring & FinOps",
     monSub: "Live local service health, token consumption, average latency, and per-application virtual key budgets.",
     btnUpdateMetrics: "Refresh Metrics",
+    autoRefreshOn: "Auto 5s · Live",
+    autoRefreshOff: "Auto paused",
     monSvcTitle: "Service Status",
     monSvcRunning: "{on}/{tot} online",
     monOn: "Online",
@@ -756,8 +810,61 @@ const I18N = {
     colDetails: "Observed Output",
     badgePass: "Pass",
     badgeFail: "Fail",
+    loginTitle: "Sign in to Noventiq Foundry Studio",
+    loginSub: "Local AI Models, MCP Agent Studio & Knowledge Ops",
+    loginUser: "Username",
+    loginUserPh: "admin",
+    loginPass: "Password",
+    loginPassPh: "Enter password...",
+    loginBtn: "Sign in",
+    loginBusy: "Signing in...",
+    loginHint: "Primary admin account: admin. Contact your Admin to request access.",
+    logoutBtn: "Sign out",
+    logoutDone: "Signed out of Noventiq Foundry Studio",
+    loggedInAs: "Signed in",
+    cmdLogout: "Sign out of current session",
+    cmdAccountHint: "Account",
+    cmdChangePw: "Change my password",
+    sessionExpired: "Your session expired. Please sign in again.",
+    roleAdmin: "Admin",
+    roleOperator: "Operator",
+    roleViewer: "Viewer",
+    roleAdminDesc: "Full control: user management, register/delete disk models, Foundry CLI config, edit Agent prompt & RAG.",
+    roleOpDesc: "AI Operations: download/load/unload/switch models, update RAG index, Playground, Agent, Monitoring.",
+    roleViewDesc: "End User: AI Playground, Agent Studio, read-only Model Hub and Knowledge Base access.",
+    usersTitle: "Users & Role-Based Access (RBAC)",
+    usersSub: "Manage Noventiq Foundry Studio accounts and enforce role permissions across every API.",
+    btnAddUser: "Add User",
+    btnChangePw: "Change Password",
+    colUser: "Username",
+    colName: "Display Name",
+    colRole: "Role",
+    colActive: "Status",
+    colCreated: "Created",
+    stActive: "Active",
+    stLocked: "Locked",
+    badgeRootAdmin: "Primary Admin",
+    userNewTitle: "Create New User",
+    userEditTitle: "Edit User · {u}",
+    userPassNew: "Password (min 6 characters)",
+    userPassOpt: "Reset password (leave blank to keep current)",
+    userActiveLbl: "Account enabled (can sign in)",
+    userCreated: "Created user {u}",
+    userUpdated: "Updated user {u}",
+    userDelTitle: "Delete user {u}?",
+    userDelBody: "This account will be permanently deleted and immediately signed out of all active sessions.",
+    userDelDone: "Deleted user {u}",
+    pwOld: "Current password",
+    pwNew: "New password (min 6 characters)",
+    pwSaved: "Password updated successfully",
+    noPermBanner: "Your current role ({role}) has read-only access on this page.",
   },
 };
+
+if (window.ROUTER_I18N) {
+  Object.assign(I18N.vi, window.ROUTER_I18N.vi);
+  Object.assign(I18N.en, window.ROUTER_I18N.en);
+}
 
 function t(key, vars = null) {
   const raw = I18N[lang]?.[key] ?? I18N.vi[key] ?? key;
@@ -815,6 +922,15 @@ const ICON_PATHS = {
   plus: ["M12 5v14", "M5 12h14"],
   edit: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
   trash: ["M3 6h18", "M8 6V4h8v2", "M6 6l1 14h10l1-14", "M10 11v6M14 11v6"],
+  logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
+  eye: ["M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
+  eyeOff: ["M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94", "M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19", "M1 1l22 22"],
+  users: ["M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2", "M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M23 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"],
+  key: ["M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"],
+  share: ["M6 3v12", "M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M18 9a9 9 0 0 1-9 9"],
+  server: ["M3 4h18v6H3z", "M3 14h18v6H3z", "M7 7h.01M7 17h.01"],
+  gauge: ["M12 14l4-4", "M3.34 19a10 10 0 1 1 17.32 0"],
+  fileText: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "M16 13H8M16 17H8M10 9H8"],
   settings: ["M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"],
 };
 
@@ -993,7 +1109,7 @@ function demoGiamSat() {
       { ten: "n8n", cong: 5678, mo: true },
       { ten: "Phoenix", cong: 6006, mo: true },
       { ten: "Dify", cong: 8088, mo: false },
-      { ten: "DTS AI Studio", cong: 8100, mo: true },
+      { ten: "Noventiq AI Studio", cong: 8100, mo: true },
     ],
     muc_dung: [
       { ten: "agent-dts", goi: 148, loi: 1, token: 94210, giay: 1.8 },
@@ -1056,25 +1172,25 @@ function demoDanhGia() {
 function demoAgentInfo() {
   if (lang === "en") {
     return {
-      ten: "TroLyDTS",
+      ten: "TroLyNoventiq",
       model: "dts-chat",
-      huong_dan: "You are the internal assistant for DTS. Always answer concisely using verified tool results.\n- Employee & leave queries: call tra_nhan_vien.\n- IT ticket queries: call tra_ticket.\n- Policy & allowance queries: call tim_quy_dinh and cite the Source.\n- Leave requests: call tao_don_nghi (requires human approval).",
+      huong_dan: "You are the internal assistant for Noventiq. Always answer concisely using verified tool results.\n- Employee & leave queries: call tra_nhan_vien.\n- IT ticket queries: call tra_ticket.\n- Policy & allowance queries: call tim_quy_dinh and cite the Source.\n- Leave requests: call tao_don_nghi (requires human approval).",
       cong_cu: [
         { ten: "tra_nhan_vien", mo_ta: "Look up employee ID, department, and remaining leave balance.", can_duyet: false },
         { ten: "tra_ticket", mo_ta: "Look up IT support ticket details and status by ID (e.g. IT-101).", can_duyet: false },
-        { ten: "tim_quy_dinh", mo_ta: "Search internal DTS policies: leave, travel expenses, and IT rules.", can_duyet: false },
+        { ten: "tim_quy_dinh", mo_ta: "Search internal Noventiq policies: leave, travel expenses, and IT rules.", can_duyet: false },
         { ten: "tao_don_nghi", mo_ta: "Create a leave request in SQLite. Requires explicit human approval.", can_duyet: true },
       ],
     };
   }
   return {
-    ten: "TroLyDTS",
+    ten: "TroLyNoventiq",
     model: "dts-chat",
-    huong_dan: "Bạn là trợ lý nội bộ của công ty DTS. Luôn trả lời bằng tiếng Việt, ngắn gọn.\n- Hỏi về nhân viên, ngày phép còn lại: gọi tra_nhan_vien.\n- Hỏi về ticket: gọi tra_ticket.\n- Hỏi về quy định, thời hạn, mức tiền, thủ tục: gọi tim_quy_dinh và ghi rõ Nguồn.\n- Muốn xin nghỉ: gọi tao_don_nghi (bắt buộc người dùng phê duyệt).",
+    huong_dan: "Bạn là trợ lý nội bộ của công ty Noventiq. Luôn trả lời bằng tiếng Việt, ngắn gọn.\n- Hỏi về nhân viên, ngày phép còn lại: gọi tra_nhan_vien.\n- Hỏi về ticket: gọi tra_ticket.\n- Hỏi về quy định, thời hạn, mức tiền, thủ tục: gọi tim_quy_dinh và ghi rõ Nguồn.\n- Muốn xin nghỉ: gọi tao_don_nghi (bắt buộc người dùng phê duyệt).",
     cong_cu: [
-      { ten: "tra_nhan_vien", mo_ta: "Tra mã, phòng ban và số ngày phép còn lại của nhân viên DTS theo tên hoặc mã.", can_duyet: false },
+      { ten: "tra_nhan_vien", mo_ta: "Tra mã, phòng ban và số ngày phép còn lại của nhân viên Noventiq theo tên hoặc mã.", can_duyet: false },
       { ten: "tra_ticket", mo_ta: "Tra nội dung và trạng thái một ticket CNTT theo mã, ví dụ IT-101.", can_duyet: false },
-      { ten: "tim_quy_dinh", mo_ta: "Tìm trong quy định nội bộ DTS: nghỉ phép, công tác phí, CNTT.", can_duyet: false },
+      { ten: "tim_quy_dinh", mo_ta: "Tìm trong quy định nội bộ Noventiq: nghỉ phép, công tác phí, CNTT.", can_duyet: false },
       { ten: "tao_don_nghi", mo_ta: "Tạo đơn nghỉ phép cho một nhân viên. Yêu cầu xác nhận của người dùng.", can_duyet: true },
     ],
   };
@@ -1094,7 +1210,7 @@ function demoKienThuc() {
 
 // ---------- API Client (Real Backend + Seamless Demo Mode) ----------
 async function api(duong, than) {
-  if (demoMode) return demoApi(duong, than);
+  if (demoMode && !duong.startsWith("auth/") && !duong.startsWith("users") && !duong.startsWith("router/")) return demoApi(duong, than);
   let r;
   try {
     r = await fetch("/api/" + duong, than === undefined ? {} :
@@ -1103,6 +1219,10 @@ async function api(duong, than) {
     throw new Error(t("errLostServer"));
   }
   const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && d.can_dang_nhap) {
+    hienManHinhDangNhap(t("sessionExpired"));
+    throw new Error(t("sessionExpired"));
+  }
   if (!r.ok) throw new Error(typeof d.loi === "string" ? d.loi : t("errInvalidReq"));
   return d;
 }
@@ -1390,6 +1510,11 @@ function setLang(code) {
   localStorage.setItem("dts-lang", lang);
   applyShellI18n();
   bao(t("langSwitched"));
+  if (!authUser) {
+    renderLoginScreen();
+    return;
+  }
+  renderUserBar();
   den();
   chuyen();
 }
@@ -1405,12 +1530,34 @@ function setDemoMode(on) {
 
 // ---------- Navigation & Command Palette ----------
 function navGroups() {
+  const routerItems = [
+    { id: "live", title: t("pageLive"), ic: "share", badge: "Live", render: window.trangLiveMap },
+    { id: "routing", title: t("pageRouting"), ic: "sliders", render: window.trangRouting },
+    { id: "machines", title: t("pageMachines"), ic: "server", render: window.trangMachines },
+    { id: "requests", title: t("pageRequests"), ic: "list", render: window.trangRequests },
+    { id: "benchmarks", title: t("pageBenchmarks"), ic: "gauge", render: window.trangBenchmarks },
+    { id: "api-keys", title: t("pageApiKeys"), ic: "key", render: window.trangApiKeys },
+  ];
+  const opsItems = [
+    { id: "giam-sat", title: t("pageMonitor"), ic: "activity", render: trangGiamSat },
+    { id: "danh-gia", title: t("pageEval"), ic: "shield", render: trangDanhGia },
+  ];
+  if (hasPerm("users.manage")) {
+    opsItems.push(
+      { id: "nguoi-dung", title: t("pageUsers"), ic: "users", badge: "Admin", render: trangNguoiDung },
+      { id: "audit", title: t("pageAudit"), ic: "fileText", render: window.trangAudit },
+    );
+  }
   return [
     {
       label: t("navOverview"),
       items: [
         { id: "", title: t("pageHome"), ic: "home", render: trangChu },
       ],
+    },
+    {
+      label: t("navRouter"),
+      items: routerItems,
     },
     {
       label: t("navFoundry"),
@@ -1423,10 +1570,7 @@ function navGroups() {
     },
     {
       label: t("navOps"),
-      items: [
-        { id: "giam-sat", title: t("pageMonitor"), ic: "activity", render: trangGiamSat },
-        { id: "danh-gia", title: t("pageEval"), ic: "shield", render: trangDanhGia },
-      ],
+      items: opsItems,
     },
   ];
 }
@@ -1442,6 +1586,10 @@ function openCommandPalette() {
     { label: t("cmdSwitchLang"), hint: t("cmdLangHint"), run: () => setLang(lang === "vi" ? "en" : "vi") },
     { label: t("cmdSwitchTheme"), hint: t("cmdThemeHint"), run: () => applyTheme(currentTheme() === "light" ? "dark" : "light") },
     { label: demoMode ? t("cmdDemoOff") : t("cmdDemoOn"), hint: t("cmdModeHint"), run: () => setDemoMode(!demoMode) },
+    ...(authRequired ? [
+      { label: t("cmdChangePw"), hint: t("cmdAccountHint"), run: openChangePasswordModal },
+      { label: t("cmdLogout"), hint: t("cmdAccountHint"), run: dangXuat },
+    ] : []),
   ];
   const list = h("div.cmd-list");
   const inp = h("input", {
@@ -1490,7 +1638,7 @@ async function chuyen() {
     }, icon(it.ic, 17), h("span", {}, it.title), it.badge && h("span.nav-badge", {}, it.badge)))))));
 
   dat($("#crumb"), h("span", {}, page.group), h("span", {}, "/"), h("strong", {}, page.title));
-  document.title = `${page.title} · DTS Foundry Studio`;
+  document.title = `${page.title} · Noventiq Foundry Studio`;
 
   const slot = h("div");
   const main = $("#trang");
@@ -1630,7 +1778,7 @@ async function trangChu(cho) {
           h("div", {}, h("h2", {}, t("pipeTitle")), h("div.subtle", {}, t("pipeSub"))),
           h("span.badge.ok", {}, t("pipeBadge"))),
         h("div.pipeline", {},
-          pipeNode("DTS Studio", t("pipePort"), true),
+          pipeNode("Noventiq Studio", t("pipePort"), true),
           pipeArrow(isOnline("gateway")),
           pipeNode("AI Gateway", t("pipeGwSub"), isOnline("gateway")),
           pipeArrow(isOnline("foundry")),
@@ -1884,7 +2032,7 @@ async function trangModel(cho, con) {
         h("div.field", {}, h("div.field-head", {}, h("span", {}, t("editDefaultTemp"))), inpTemp),
         h("div.field", {}, h("div.field-head", {}, h("span", {}, t("editDefaultMaxTok"))), inpTok)),
       h("div.field", {}, h("div.field-head", {}, h("span", {}, t("editDisableThink"))), selThink),
-      !dung ? h("div.chunk-card.mt-12.mb-16", {},
+      !dung && hasPerm("foundry.admin") ? h("div.chunk-card.mt-12.mb-16", {},
         h("div.subtle.mb-12", {}, t("editModelDanger")),
         h("div.row", {},
           m.daTai ? h("button.btn.btn-sm.btn-danger", { type: "button", onclick: () => { closeFn(); confirmXoaDia(m); } }, icon("trash", 13), t("btnDeleteDisk")) : null,
@@ -1957,24 +2105,32 @@ async function trangModel(cho, con) {
 
   function renderButtons(m, dung, khoa) {
     const nut = [];
+    const canManage = hasPerm("models.manage");
+    const isAdmin = hasPerm("foundry.admin");
     if (dangLam?.id === m.id) {
       nut.push(h("span.badge.indigo", {}, dangLam.chu));
     } else if (!m.daTai && (!m.tai || m.tai.loi)) {
-      nut.push(h("button.btn.btn-sm.btn-primary", { type: "button", onclick: () => lenh(m, "tai", t("actStarting")) }, icon("download", 14), t("btnDownload")));
+      if (canManage) nut.push(h("button.btn.btn-sm.btn-primary", { type: "button", onclick: () => lenh(m, "tai", t("actStarting")) }, icon("download", 14), t("btnDownload")));
     } else if (m.daTai && !dung) {
-      if (m.congCu && !d.lmStudio) {
-        nut.push(h("button.btn.btn-sm.btn-primary", { type: "button", disabled: khoa, onclick: () => confirmDoi(m) }, icon("zap", 14), t("btnUseDts")));
+      if (canManage) {
+        if (m.congCu && !d.lmStudio) {
+          nut.push(h("button.btn.btn-sm.btn-primary", { type: "button", disabled: khoa, onclick: () => confirmDoi(m) }, icon("zap", 14), t("btnUseDts")));
+        }
+        if (m.dangNap) {
+          nut.push(h("button.btn.btn-sm", { type: "button", disabled: khoa, onclick: () => lenh(m, "go", t("actUnloading")) }, t("btnUnload")));
+        } else {
+          nut.push(h("button.btn.btn-sm", { type: "button", disabled: khoa, onclick: () => lenh(m, "nap", t("actLoading")) }, t("btnLoad")));
+        }
       }
-      if (m.dangNap) {
-        nut.push(h("button.btn.btn-sm", { type: "button", disabled: khoa, onclick: () => lenh(m, "go", t("actUnloading")) }, t("btnUnload")));
-      } else {
-        nut.push(h("button.btn.btn-sm", { type: "button", disabled: khoa, onclick: () => lenh(m, "nap", t("actLoading")) }, t("btnLoad")));
+      if (isAdmin) {
+        nut.push(h("button.btn.btn-sm.btn-danger", { type: "button", disabled: khoa, title: t("btnDeleteDisk"), onclick: () => confirmXoaDia(m) }, icon("trash", 13)));
       }
-      nut.push(h("button.btn.btn-sm.btn-danger", { type: "button", disabled: khoa, title: t("btnDeleteDisk"), onclick: () => confirmXoaDia(m) }, icon("trash", 13)));
     } else if (dung) {
       nut.push(h("a.btn.btn-sm", { href: "#/thu-model" }, icon("spark", 14), t("btnTryNow")));
     }
-    nut.push(h("button.btn.btn-sm.btn-ghost", { type: "button", title: t("btnEdit"), onclick: () => openEditModelModal(m) }, icon("edit", 13), t("btnEdit")));
+    if (canManage) {
+      nut.push(h("button.btn.btn-sm.btn-ghost", { type: "button", title: t("btnEdit"), onclick: () => openEditModelModal(m) }, icon("edit", 13), t("btnEdit")));
+    }
     return nut;
   }
 
@@ -2100,9 +2256,10 @@ async function trangModel(cho, con) {
 
   dat(cho,
     pageHead(t("modelTitle"), t("modelSub"),
-      h("button.btn.btn-primary", { type: "button", onclick: openRegisterModelModal }, icon("plus", 14), t("btnAddModel")),
-      h("button.btn", { type: "button", onclick: openFoundryConfigModal }, icon("settings", 14), t("btnFoundryCfg")),
+      hasPerm("foundry.admin") && h("button.btn.btn-primary", { type: "button", onclick: openRegisterModelModal }, icon("plus", 14), t("btnAddModel")),
+      hasPerm("foundry.admin") && h("button.btn", { type: "button", onclick: openFoundryConfigModal }, icon("settings", 14), t("btnFoundryCfg")),
       h("button.btn", { type: "button", onclick: lamMoi }, icon("refresh", 14), t("refresh"))),
+    !hasPerm("models.manage") ? alertBox("info", t("noPermBanner", { role: roleLabel(authUser?.role) })) : null,
     bannerWrap,
     statsWrap,
     h("div.toolbar", {},
@@ -2221,7 +2378,7 @@ async function trangChat(cho) {
             : "Dưới đây là hàm Python gọn sạch để lọc dòng trùng trong file CSV:\n\n```python\nimport csv\n\ndef loc_trung_csv(duong_dan: str) -> list[dict]:\n    da_thay, ket_qua = set(), []\n    with open(duong_dan, encoding=\"utf-8\", newline=\"\") as f:\n        for dong in csv.DictReader(f):\n            khoa = tuple(dong.items())\n            if khoa not in da_thay:\n                da_thay.add(khoa)\n                ket_qua.append(dong)\n    return ket_qua\n```\n\n- Giữ nguyên thứ tự dòng gốc.\n- Độ phức tạp thời gian trung bình `O(n)`.")
           : (lang === "en"
             ? `### Foundry Local Response (Demo)\n\nPrompt received: **${c}**\n\n- **Active Model**: \`${modelTen}\`\n- **Local Privacy**: Executed on-device behind AI Gateway with Presidio PII redaction.\n- **Tip**: Open **Agent Studio** to test automated MCP tool calling with human-in-the-loop approvals.`
-            : `### Phản hồi từ Foundry Local (Demo)\n\nYêu cầu của bạn: **${c}**\n\n- **Mô hình**: \`${modelTen}\`\n- **Chạy cục bộ**: Dữ liệu không rời khỏi máy trạm, đã qua lớp che PII của AI Gateway.\n- **Đề xuất**: Chuyển sang **Agent Studio** nếu bạn muốn AI tự gọi công cụ MCP để tra cứu SQLite và quy định DTS.`);
+            : `### Phản hồi từ Foundry Local (Demo)\n\nYêu cầu của bạn: **${c}**\n\n- **Mô hình**: \`${modelTen}\`\n- **Chạy cục bộ**: Dữ liệu không rời khỏi máy trạm, đã qua lớp che PII của AI Gateway.\n- **Đề xuất**: Chuyển sang **Agent Studio** nếu bạn muốn AI tự gọi công cụ MCP để tra cứu SQLite và quy định Noventiq.`);
         const words = demoReply.split(/(\s+)/);
         const tFirst = performance.now() + 240;
         await new Promise((r) => setTimeout(r, 240));
@@ -2243,6 +2400,10 @@ async function trangChat(cho) {
           headers: { "content-type": "application/json", "x-dts": "1" },
           body: JSON.stringify({ tin: gan.slice(-40), huong_dan: hd.value, nhiet_do: +nhiet.value, toi_da: +dai.value, model: modelSel.value }),
         });
+        if (r.status === 401) {
+          hienManHinhDangNhap(t("sessionExpired"));
+          return;
+        }
         if (!r.ok) throw new Error(r.status === 422 ? t("chatLenErr") : t("chatSendErr"));
         const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
         let du = "", stats = null;
@@ -2505,7 +2666,7 @@ async function trangAgent(cho) {
       h("summary", { style: "cursor:pointer;font-size:13px;font-weight:600;color:var(--text-2)" }, t("agentSysPromptToggle")),
       h("div.row.row-between.mt-8", {},
         customBadge,
-        h("button.btn.btn-xs", { type: "button", onclick: openAgentPromptModal }, icon("edit", 12), t("btnEditPrompt"))),
+        hasPerm("agent.prompt") ? h("button.btn.btn-xs", { type: "button", onclick: openAgentPromptModal }, icon("edit", 12), t("btnEditPrompt")) : null),
       promptPre));
 
   dat(cho,
@@ -2539,7 +2700,7 @@ async function trangKienThuc(cho, con) {
     });
     const defaultTpl = lang === "en"
       ? "# Policy Title\n\n## Section 1\nWrite policy details here.\n\n## Section 2\nAdditional rules and deadlines.\n"
-      : "# Quy định mới của DTS\n\n## Mục 1\nNội dung quy định chi tiết.\n\n## Mục 2\nThời hạn và lưu ý áp dụng.\n";
+      : "# Quy định mới của Noventiq\n\n## Mục 1\nNội dung quy định chi tiết.\n\n## Mục 2\nThời hạn và lưu ý áp dụng.\n";
     const ta = h("textarea.code-editor", { value: isNew ? defaultTpl : (rawMap.get(existingName) || "") });
     const saveBtn = h("button.btn.btn-primary", { type: "submit" }, icon("check", 14), t("btnSave"));
     let closeFn;
@@ -2593,9 +2754,11 @@ async function trangKienThuc(cho, con) {
     });
   }
 
-  const addDocBtn = h("button.btn", { type: "button", onclick: () => openDocEditorModal(null) }, icon("plus", 14), t("btnAddDoc"));
-  const checkBtn = h("button.btn.btn-primary", { type: "button", onclick: kiemTra }, icon("zap", 14), t("btnCheckRag"));
-  const rollbackBtn = d.phien_ban.length
+  const canWriteRag = hasPerm("rag.write");
+  const canDelRag = hasPerm("rag.delete");
+  const addDocBtn = canWriteRag ? h("button.btn", { type: "button", onclick: () => openDocEditorModal(null) }, icon("plus", 14), t("btnAddDoc")) : null;
+  const checkBtn = canWriteRag ? h("button.btn.btn-primary", { type: "button", onclick: kiemTra }, icon("zap", 14), t("btnCheckRag")) : null;
+  const rollbackBtn = canWriteRag && d.phien_ban.length
     ? h("button.btn", {
       type: "button",
       onclick: async (e) => {
@@ -2680,8 +2843,8 @@ async function trangKienThuc(cho, con) {
       h("div.row.row-between.mb-12", {},
         h("div.row", {}, icon("book", 16), h("h2", {}, f.ten), h("span.badge", {}, t("ragChunksBadge", { n: f.doan.length }))),
         h("div.row", { style: "gap:6px" },
-          h("button.btn.btn-xs", { type: "button", onclick: () => openDocEditorModal(f.ten) }, icon("edit", 12), t("btnEdit")),
-          h("button.btn.btn-xs.btn-danger", { type: "button", onclick: () => confirmXoaDoc(f.ten) }, icon("trash", 12)))),
+          canWriteRag && h("button.btn.btn-xs", { type: "button", onclick: () => openDocEditorModal(f.ten) }, icon("edit", 12), t("btnEdit")),
+          canDelRag && h("button.btn.btn-xs.btn-danger", { type: "button", onclick: () => confirmXoaDoc(f.ten) }, icon("trash", 12)))),
       f.doan.map((x) => h("div.chunk-card", {},
         h("div.chunk-title", {}, x.muc),
         h("div.chunk-body", {}, x.noi_dung))))));
@@ -2711,8 +2874,25 @@ async function trangKienThuc(cho, con) {
 // ==========================================================================
 // 6. GIÁM SÁT & CHI PHÍ / MONITORING & FINOPS
 // ==========================================================================
-async function trangGiamSat(cho) {
-  const d = await api("giam-sat");
+async function trangGiamSat(cho, con) {
+  let autoOn = true;
+  let busy = false;
+  const content = h("div");
+  const stamp = h("span.subtle.mono");
+  const autoBtn = h("button.btn.btn-sm", {
+    type: "button",
+    onclick: () => {
+      autoOn = !autoOn;
+      updateAutoBtn();
+      if (autoOn) refresh();
+    },
+  });
+
+  function updateAutoBtn() {
+    autoBtn.className = "btn btn-sm" + (autoOn ? " btn-primary" : "");
+    dat(autoBtn, h("span.pulse-dot" + (autoOn ? ".ok" : "")), autoOn ? t("autoRefreshOn") : t("autoRefreshOff"));
+  }
+
   const links = {
     "AI Gateway": "http://localhost:4000/ui",
     "Open WebUI": "http://localhost:3000",
@@ -2721,70 +2901,95 @@ async function trangGiamSat(cho) {
     Dify: "http://localhost:8088",
   };
 
-  const maxTokens = Math.max(...d.muc_dung.map((g) => g.token), 1);
+  async function refresh() {
+    if (busy || !con()) return;
+    busy = true;
+    try {
+      const d = await api("giam-sat");
+      if (!con()) return;
+      const maxTokens = Math.max(...d.muc_dung.map((g) => g.token), 1);
+      stamp.textContent = new Date().toLocaleTimeString(locale());
 
+      dat(content,
+        d.canh_bao.map((c) => alertBox("", c)),
+
+        h("section.card.mb-16", {},
+          h("div.row.row-between.mb-12", {},
+            h("h2", {}, t("monSvcTitle")),
+            h("span.badge.ok", {}, t("monSvcRunning", { on: d.dich_vu.filter((v) => v.mo).length, tot: d.dich_vu.length }))),
+          h("div.service-grid", {}, d.dich_vu.map((v) => {
+            const url = v.mo && links[v.ten];
+            return h("div.service-tile" + (v.mo ? ".online" : ""), {},
+              h("div", {},
+                h("div.row", { style: "gap:8px" },
+                  h("span.pulse-dot." + (v.mo ? "ok" : "")),
+                  url ? h("a", { href: url, target: "_blank", rel: "noopener", style: "font-weight:600" }, v.ten) : h("strong", {}, v.ten)),
+                h("div.subtle", {}, `127.0.0.1:${v.cong}`)),
+              url ? h("a.btn.btn-xs.btn-ghost", { href: url, target: "_blank", rel: "noopener", title: t("monOpenAdmin") }, icon("external", 13))
+                : h("span.badge" + (v.mo ? ".ok" : ""), {}, v.mo ? t("monOn") : t("monOff")));
+          }))),
+
+        h("div.grid-2", {},
+          h("section.card", {},
+            h("h2.mb-12", {}, t("monTokenTitle")),
+            d.muc_dung.length
+              ? h("div.bar-chart", {}, d.muc_dung.map((g) => h("div.bar-row", {},
+                h("div.bar-head", {},
+                  h("div.row", { style: "gap:8px" }, h("strong", {}, g.ten), h("span.subtle", {}, t("monCallsLatency", { calls: so(g.goi), sec: so(g.giay) }))),
+                  h("strong.mono", {}, `${so(g.token)} tok`)),
+                h("div.bar-track", {}, h("div.bar-fill", { style: `width:${Math.max(4, Math.round((g.token / maxTokens) * 100))}%` })))))
+              : h("p.empty-state", {}, t("monNoTraffic"))),
+
+          h("section.card", {},
+            h("div.row.row-between.mb-12", {},
+              h("h2", {}, t("monBudgetTitle")),
+              h("span.subtle", {}, t("monBudgetSub"))),
+            d.ngan_sach.length
+              ? h("div.bar-chart", {}, d.ngan_sach.map((k) => {
+                const pct = Math.min(100, k.phan_tram);
+                const cls = pct >= 90 ? ".err" : pct >= 75 ? ".warn" : "";
+                return h("div.bar-row", {},
+                  h("div.bar-head", {},
+                    h("div", {}, h("strong", {}, k.ten), h("span.subtle", { style: "margin-left:8px" }, k.model.join(", "))),
+                    h("span.mono", {}, `$${k.da_dung.toLocaleString(locale(), { maximumFractionDigits: 4 })} / $${so(k.toi_da)}`)),
+                  h("div.progress" + cls, {}, h("i", { style: `width:${Math.max(2, pct)}%` })));
+              }))
+              : h("p.empty-state", {}, t("monNoBudget")))),
+
+        d.muc_dung.length ? h("section.card.mt-16", {},
+          h("h2.mb-12", {}, t("monPerfTitle")),
+          h("div.table-wrap", {},
+            h("table", {},
+              h("thead", {}, h("tr", {},
+                [[t("colApp"), 0], [t("colCalls"), 1], [t("colErrors"), 1], [t("colTokens"), 1], [t("colLatency"), 1]].map(([lbl, n]) => h("th" + (n ? ".num" : ""), {}, lbl)))),
+              h("tbody", {}, d.muc_dung.map((g) => h("tr", {},
+                h("td", {}, h("strong", {}, g.ten)),
+                h("td.num", {}, so(g.goi)),
+                h("td.num", {}, g.loi ? h("span.badge.err", {}, so(g.loi)) : h("span.subtle", {}, "0")),
+                h("td.num", {}, so(g.token)),
+                h("td.num", {}, `${so(g.giay)}s`))))))) : null,
+
+        d.sao_luu ? h("p.subtle.mt-12", {}, t("monLastBackup"), h("code", {}, d.sao_luu)) : null);
+    } catch (e) {
+      if (con()) dat(content, alertBox("err", e.message));
+    } finally {
+      busy = false;
+    }
+  }
+
+  updateAutoBtn();
   dat(cho,
     pageHead(t("monTitle"), t("monSub"),
-      h("button.btn", { type: "button", onclick: chuyen }, icon("refresh", 14), t("btnUpdateMetrics"))),
-    d.canh_bao.map((c) => alertBox("", c)),
+      stamp,
+      autoBtn,
+      h("button.btn.btn-sm", { type: "button", onclick: refresh }, icon("refresh", 14), t("btnUpdateMetrics"))),
+    content);
 
-    h("section.card.mb-16", {},
-      h("div.row.row-between.mb-12", {},
-        h("h2", {}, t("monSvcTitle")),
-        h("span.badge.ok", {}, t("monSvcRunning", { on: d.dich_vu.filter((v) => v.mo).length, tot: d.dich_vu.length }))),
-      h("div.service-grid", {}, d.dich_vu.map((v) => {
-        const url = v.mo && links[v.ten];
-        return h("div.service-tile" + (v.mo ? ".online" : ""), {},
-          h("div", {},
-            h("div.row", { style: "gap:8px" },
-              h("span.pulse-dot." + (v.mo ? "ok" : "")),
-              url ? h("a", { href: url, target: "_blank", rel: "noopener", style: "font-weight:600" }, v.ten) : h("strong", {}, v.ten)),
-            h("div.subtle", {}, `127.0.0.1:${v.cong}`)),
-          url ? h("a.btn.btn-xs.btn-ghost", { href: url, target: "_blank", rel: "noopener", title: t("monOpenAdmin") }, icon("external", 13))
-            : h("span.badge" + (v.mo ? ".ok" : ""), {}, v.mo ? t("monOn") : t("monOff")));
-      }))),
-
-    h("div.grid-2", {},
-      h("section.card", {},
-        h("h2.mb-12", {}, t("monTokenTitle")),
-        d.muc_dung.length
-          ? h("div.bar-chart", {}, d.muc_dung.map((g) => h("div.bar-row", {},
-            h("div.bar-head", {},
-              h("div.row", { style: "gap:8px" }, h("strong", {}, g.ten), h("span.subtle", {}, t("monCallsLatency", { calls: so(g.goi), sec: so(g.giay) }))),
-              h("strong.mono", {}, `${so(g.token)} tok`)),
-            h("div.bar-track", {}, h("div.bar-fill", { style: `width:${Math.max(4, Math.round((g.token / maxTokens) * 100))}%` })))))
-          : h("p.empty-state", {}, t("monNoTraffic"))),
-
-      h("section.card", {},
-        h("div.row.row-between.mb-12", {},
-          h("h2", {}, t("monBudgetTitle")),
-          h("span.subtle", {}, t("monBudgetSub"))),
-        d.ngan_sach.length
-          ? h("div.bar-chart", {}, d.ngan_sach.map((k) => {
-            const pct = Math.min(100, k.phan_tram);
-            const cls = pct >= 90 ? ".err" : pct >= 75 ? ".warn" : "";
-            return h("div.bar-row", {},
-              h("div.bar-head", {},
-                h("div", {}, h("strong", {}, k.ten), h("span.subtle", { style: "margin-left:8px" }, k.model.join(", "))),
-                h("span.mono", {}, `$${k.da_dung.toLocaleString(locale(), { maximumFractionDigits: 4 })} / $${so(k.toi_da)}`)),
-              h("div.progress" + cls, {}, h("i", { style: `width:${Math.max(2, pct)}%` })));
-          }))
-          : h("p.empty-state", {}, t("monNoBudget")))),
-
-    d.muc_dung.length ? h("section.card.mt-16", {},
-      h("h2.mb-12", {}, t("monPerfTitle")),
-      h("div.table-wrap", {},
-        h("table", {},
-          h("thead", {}, h("tr", {},
-            [[t("colApp"), 0], [t("colCalls"), 1], [t("colErrors"), 1], [t("colTokens"), 1], [t("colLatency"), 1]].map(([lbl, n]) => h("th" + (n ? ".num" : ""), {}, lbl)))),
-          h("tbody", {}, d.muc_dung.map((g) => h("tr", {},
-            h("td", {}, h("strong", {}, g.ten)),
-            h("td.num", {}, so(g.goi)),
-            h("td.num", {}, g.loi ? h("span.badge.err", {}, so(g.loi)) : h("span.subtle", {}, "0")),
-            h("td.num", {}, so(g.token)),
-            h("td.num", {}, `${so(g.giay)}s`))))))) : null,
-
-    d.sao_luu ? h("p.subtle.mt-12", {}, t("monLastBackup"), h("code", {}, d.sao_luu)) : null);
+  await refresh();
+  const timer = setInterval(() => {
+    if (!con()) clearInterval(timer);
+    else if (autoOn) refresh();
+  }, 5000);
 }
 
 // ==========================================================================
@@ -2850,6 +3055,268 @@ async function trangDanhGia(cho) {
   renderReport();
 }
 
+// ==========================================================================
+// 8. NGƯỜI DÙNG & PHÂN QUYỀN (RBAC — ADMIN ONLY)
+// ==========================================================================
+function roleLabel(r) {
+  if (r === "admin") return t("roleAdmin");
+  if (r === "operator") return t("roleOperator");
+  return t("roleViewer");
+}
+
+function roleBadgeClass(r) {
+  if (r === "admin") return "indigo";
+  if (r === "operator") return "cyan";
+  return "";
+}
+
+async function trangNguoiDung(cho, con) {
+  const res = await api("users");
+  const reload = () => con() && trangNguoiDung(cho, con).catch((e) => bao(e.message));
+
+  function openUserModal(existing) {
+    const isNew = !existing;
+    const errBox = h("div");
+    const uInp = h("input", { type: "text", value: existing?.username || "", disabled: !isNew, placeholder: "nguyen.van.a" });
+    const nameInp = h("input", { type: "text", value: existing?.ten || "", placeholder: "Nguyễn Văn A" });
+    const roleSel = h("select", { disabled: !!existing?.root }, [
+      ["admin", `${t("roleAdmin")} (admin)`],
+      ["operator", `${t("roleOperator")} (operator)`],
+      ["viewer", `${t("roleViewer")} (viewer)`],
+    ].map(([v, lbl]) => h("option", { value: v, selected: (existing?.role || "viewer") === v }, lbl)));
+    const pwInp = h("input", { type: "password", placeholder: isNew ? t("userPassNew") : t("userPassOpt") });
+    const activeChk = h("input", { type: "checkbox", checked: existing ? existing.active : true, disabled: !!existing?.root });
+    const saveBtn = h("button.btn.btn-primary", { type: "submit" }, icon("check", 14), t("btnSave"));
+
+    let closeFn;
+    const form = h("form", {
+      onsubmit: async (e) => {
+        e.preventDefault();
+        errBox.replaceChildren();
+        saveBtn.disabled = true;
+        try {
+          if (isNew) {
+            await api("users", { username: uInp.value.trim(), ten: nameInp.value.trim(), role: roleSel.value, password: pwInp.value });
+            bao(t("userCreated", { u: uInp.value.trim() }));
+          } else {
+            await api("users/cap-nhat", { username: existing.username, ten: nameInp.value.trim(), role: roleSel.value, active: activeChk.checked, password: pwInp.value });
+            bao(t("userUpdated", { u: existing.username }));
+          }
+          closeFn();
+          reload();
+        } catch (err) {
+          dat(errBox, alertBox("err", err.message));
+          saveBtn.disabled = false;
+        }
+      },
+    },
+      errBox,
+      h("div.form-grid-2", {},
+        h("div.field", {}, h("div.field-head", {}, h("span", {}, t("colUser"))), uInp),
+        h("div.field", {}, h("div.field-head", {}, h("span", {}, t("colName"))), nameInp)),
+      h("div.form-grid-2", {},
+        h("div.field", {}, h("div.field-head", {}, h("span", {}, t("colRole"))), roleSel),
+        h("div.field", {}, h("div.field-head", {}, h("span", {}, t("loginPass"))), pwInp)),
+      !isNew ? h("label.check-row.mb-16", {}, activeChk, h("span", {}, t("userActiveLbl"))) : null,
+      h("div.row", { style: "justify-content:flex-end" },
+        h("button.btn", { type: "button", onclick: () => closeFn() }, t("cancel")),
+        saveBtn));
+
+    closeFn = openModal({
+      title: isNew ? t("userNewTitle") : t("userEditTitle", { u: existing.username }),
+      body: form,
+      wide: true,
+      hideFooter: true,
+    });
+  }
+
+  function confirmDelUser(u) {
+    openModal({
+      title: t("userDelTitle", { u: u.username }),
+      body: h("p", {}, t("userDelBody")),
+      confirmText: t("diffDel"),
+      cancelText: t("cancel"),
+      primaryClass: "btn-danger",
+      onConfirm: async () => {
+        try {
+          await api("users/xoa", { username: u.username });
+          bao(t("userDelDone", { u: u.username }));
+          reload();
+        } catch (e) { bao(e.message); }
+      },
+    });
+  }
+
+  dat(cho,
+    pageHead(t("usersTitle"), t("usersSub"),
+      h("button.btn.btn-primary", { type: "button", onclick: () => openUserModal(null) }, icon("plus", 14), t("btnAddUser"))),
+
+    // Role Matrix Overview
+    h("div.kpi-grid", { style: "grid-template-columns:repeat(3,minmax(0,1fr))" },
+      h("div.card", {}, h("div.row.row-between.mb-12", {}, h("strong", {}, t("roleAdmin")), h("span.badge.indigo", {}, "admin")), h("p.subtle", {}, t("roleAdminDesc"))),
+      h("div.card", {}, h("div.row.row-between.mb-12", {}, h("strong", {}, t("roleOperator")), h("span.badge.cyan", {}, "operator")), h("p.subtle", {}, t("roleOpDesc"))),
+      h("div.card", {}, h("div.row.row-between.mb-12", {}, h("strong", {}, t("roleViewer")), h("span.badge", {}, "viewer")), h("p.subtle", {}, t("roleViewDesc")))),
+
+    // Users Table
+    h("section.card.table-wrap", { style: "padding:6px 0" },
+      h("table", {},
+        h("thead", {}, h("tr", {},
+          [t("colUser"), t("colName"), t("colRole"), t("colActive"), t("colCreated"), ""].map((lbl) => h("th", {}, lbl)))),
+        h("tbody", {}, (res.users || []).map((u) => h("tr", {},
+          h("td", {}, h("strong.mono", {}, u.username), " ", u.root && h("span.badge.ok", {}, t("badgeRootAdmin"))),
+          h("td", {}, u.ten),
+          h("td", {}, h("span.badge." + roleBadgeClass(u.role), {}, roleLabel(u.role))),
+          h("td", {}, h("span.badge." + (u.active ? "ok" : "err"), {}, u.active ? t("stActive") : t("stLocked"))),
+          h("td.subtle", {}, u.ngay_tao || "—"),
+          h("td", {}, h("div.row", { style: "justify-content:flex-end;gap:6px" },
+            h("button.btn.btn-xs", { type: "button", onclick: () => openUserModal(u) }, icon("edit", 12), t("btnEdit")),
+            !u.root && u.username !== authUser?.username
+              ? h("button.btn.btn-xs.btn-danger", { type: "button", onclick: () => confirmDelUser(u) }, icon("trash", 12))
+              : null))))))));
+}
+
+// ---------- Auth Session (Login / Logout / RBAC) ----------
+let authUser = null; // { username, ten, role, quyen, root }
+let authRequired = true;
+let denInterval = null;
+
+function hasPerm(perm) {
+  if (!authUser) return false;
+  return authUser.role === "admin" || (authUser.quyen || []).includes(perm);
+}
+
+function openChangePasswordModal() {
+  const errBox = h("div");
+  const oldInp = h("input", { type: "password", autocomplete: "current-password" });
+  const newInp = h("input", { type: "password", autocomplete: "new-password" });
+  const saveBtn = h("button.btn.btn-primary", { type: "submit" }, icon("check", 14), t("btnSave"));
+  let closeFn;
+  const form = h("form", {
+    onsubmit: async (e) => {
+      e.preventDefault();
+      errBox.replaceChildren();
+      saveBtn.disabled = true;
+      try {
+        await api("auth/doi-mat-khau", { mat_khau_cu: oldInp.value, mat_khau_moi: newInp.value });
+        bao(t("pwSaved"));
+        closeFn();
+      } catch (err) {
+        dat(errBox, alertBox("err", err.message));
+        saveBtn.disabled = false;
+      }
+    },
+  },
+    errBox,
+    h("div.field", {}, h("div.field-head", {}, h("span", {}, t("pwOld"))), oldInp),
+    h("div.field", {}, h("div.field-head", {}, h("span", {}, t("pwNew"))), newInp),
+    h("div.row", { style: "justify-content:flex-end" },
+      h("button.btn", { type: "button", onclick: () => closeFn() }, t("cancel")),
+      saveBtn));
+  closeFn = openModal({ title: t("btnChangePw"), body: form, hideFooter: true });
+}
+
+function renderUserBar() {
+  const bar = $("#user-bar");
+  if (!bar) return;
+  if (!authUser) { bar.hidden = true; return; }
+  bar.hidden = false;
+  dat(bar,
+    h("div.user-avatar", {}, (authUser.username || "U").slice(0, 2).toUpperCase()),
+    h("div.user-info", {},
+      h("div.user-name", {}, authUser.ten || authUser.username),
+      h("div.user-role", {}, `${authUser.username} · ${roleLabel(authUser.role)}`)),
+    authRequired ? h("div.row", { style: "gap:4px;flex-wrap:nowrap" },
+      h("button.logout-btn", { type: "button", title: t("btnChangePw"), "aria-label": t("btnChangePw"), onclick: openChangePasswordModal }, icon("key", 14)),
+      h("button.logout-btn", { type: "button", title: t("logoutBtn"), "aria-label": t("logoutBtn"), onclick: dangXuat }, icon("logout", 14))) : null);
+}
+
+async function dangXuat() {
+  try { await api("auth/logout", {}); } catch {}
+  hienManHinhDangNhap();
+  bao(t("logoutDone"));
+}
+
+function hienManHinhDangNhap(loiText = "") {
+  authUser = null;
+  if (denInterval) { clearInterval(denInterval); denInterval = null; }
+  $("#app-shell").hidden = true;
+  $("#login-root").hidden = false;
+  renderLoginScreen(loiText);
+}
+
+function renderLoginScreen(loiText = "") {
+  const root = $("#login-root");
+  document.title = t("loginTitle");
+  const errBox = h("div", {}, loiText ? alertBox("err", loiText) : null);
+  const uInp = h("input", { type: "text", autocomplete: "username", value: "admin", placeholder: t("loginUserPh") });
+  const pInp = h("input", { type: "password", autocomplete: "current-password", placeholder: t("loginPassPh") });
+  let showPw = false;
+  const eyeBtn = h("button.login-eye", {
+    type: "button",
+    onclick: () => {
+      showPw = !showPw;
+      pInp.type = showPw ? "text" : "password";
+      dat(eyeBtn, icon(showPw ? "eyeOff" : "eye", 16));
+    },
+  }, icon("eye", 16));
+  const submitBtn = h("button.btn.login-submit", { type: "submit" }, t("loginBtn"));
+
+  const card = h("div.login-card", {},
+    h("div.login-logo-box", {},
+      h("img.logo-dark", { src: "/web/noventiq-logo-dark.svg", alt: "Noventiq" }),
+      h("img.logo-light", { src: "/web/noventiq-logo.svg", alt: "Noventiq" })),
+    h("div.login-head", {},
+      h("h1", {}, t("loginTitle")),
+      h("p.subtle", {}, t("loginSub"))),
+    errBox,
+    h("form", {
+      onsubmit: async (e) => {
+        e.preventDefault();
+        errBox.replaceChildren();
+        submitBtn.disabled = true;
+        submitBtn.textContent = t("loginBusy");
+        try {
+          const r = await api("auth/login", { username: uInp.value.trim(), password: pInp.value });
+          vaoUngDung(r.user);
+        } catch (err) {
+          dat(errBox, alertBox("err", err.message));
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+          submitBtn.disabled = false;
+          submitBtn.textContent = t("loginBtn");
+          pInp.select();
+        }
+      },
+    },
+      h("div.field", {}, h("div.field-head", {}, h("span", {}, t("loginUser"))), uInp),
+      h("div.field", {}, h("div.field-head", {}, h("span", {}, t("loginPass"))), h("div.login-pw-wrap", {}, pInp, eyeBtn)),
+      submitBtn),
+    h("p.subtle.mt-12", { style: "text-align:center" }, t("loginHint")),
+    h("div.login-foot", {},
+      h("div.lang-switch", {}, [["vi", "VI"], ["en", "EN"]].map(([c, lbl]) =>
+        h("button.lang-btn" + (lang === c ? ".active" : ""), { type: "button", onclick: () => setLang(c) }, lbl))),
+      h("button.foot-btn", {
+        type: "button",
+        style: "padding:5px 10px",
+        onclick: () => { applyTheme(currentTheme() === "light" ? "dark" : "light"); renderLoginScreen(); },
+      }, icon(currentTheme() === "light" ? "moon" : "sun", 14), currentTheme() === "light" ? t("themeDark") : t("themeLight"))));
+
+  dat(root, card);
+  pInp.focus();
+}
+
+function vaoUngDung(user) {
+  authUser = user;
+  $("#login-root").hidden = true;
+  $("#app-shell").hidden = false;
+  renderUserBar();
+  chuyen();
+  den();
+  if (denInterval) clearInterval(denInterval);
+  denInterval = setInterval(den, 30000);
+}
+
 // ---------- Bootstrap ----------
 applyTheme(localStorage.getItem("dts-theme") || "dark");
 applyShellI18n();
@@ -2861,13 +3328,20 @@ $("#cmd-btn").addEventListener("click", openCommandPalette);
 $("#menu-btn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
 
 addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && authUser) {
     e.preventDefault();
     openCommandPalette();
   }
 });
-addEventListener("hashchange", () => { chuyen(); $("#trang").focus(); });
+addEventListener("hashchange", () => { if (authUser) { chuyen(); $("#trang").focus(); } });
 
-chuyen();
-den();
-setInterval(den, 30000);
+(async () => {
+  try {
+    const me = await api("auth/me");
+    authRequired = !!me.bat_buoc;
+    if (me.da_dang_nhap) vaoUngDung(me.user);
+    else hienManHinhDangNhap();
+  } catch {
+    hienManHinhDangNhap(t("errLostServer"));
+  }
+})();

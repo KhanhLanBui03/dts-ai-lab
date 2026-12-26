@@ -1,0 +1,16 @@
+# Môi trường riêng cho Docling, vì nó kéo theo thư viện nặng mà các bài khác không cần
+[project]
+name = "dts-lab-ocr"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "docling-serve==1.43.0",
+  "easyocr==1.7.2",
+  "ocrmac; sys_platform == 'darwin'",
+]
+[tool.uv]
+package = false
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]

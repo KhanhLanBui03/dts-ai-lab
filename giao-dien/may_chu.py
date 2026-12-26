@@ -4,6 +4,8 @@ Trình duyệt chỉ nói chuyện với file này. Khóa gateway nằm ở đâ
 """
 import asyncio
 import base64
+import datetime as dt
+import hashlib
 import ipaddress
 import json
 import os
@@ -27,9 +29,10 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 GOC = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(GOC), str(GOC / "agent"), str(GOC / "van-hanh")]
+sys.path[:0] = [str(GOC), str(GOC / "agent"), str(GOC / "van-hanh"), str(GOC / "giao-dien")]
 import bao_cao
 import theo_doi
+from router import RouterEngine
 from agent_framework import Agent, Message
 from agent_framework.openai import OpenAIChatCompletionClient
 from tao_agent import huong_dan, tao_agent, tao_cong_cu
@@ -40,16 +43,90 @@ from rag import lap_chi_muc, van_hanh
 CONG = int(os.environ.get("STUDIO_PORT", "8100"))
 STUDIO_HOST = os.environ.get("STUDIO_HOST", "127.0.0.1").strip()
 MO_LAN = STUDIO_HOST not in ("127.0.0.1", "localhost")
-STUDIO_PASSWORD = os.environ.get("STUDIO_PASSWORD", "").strip()
-if MO_LAN and not STUDIO_PASSWORD:
-    STUDIO_PASSWORD = secrets.token_urlsafe(8)
+STUDIO_NO_AUTH = os.environ.get("STUDIO_NO_AUTH", "0") == "1"
+ADMIN_USER = "admin"
+ADMIN_DEFAULT_PASSWORD = os.environ.get("STUDIO_PASSWORD", "").strip() or os.environ.get("STUDIO_ADMIN_PASSWORD", "").strip() or "Ailocal@2026"
+COOKIE_NAME = "noventiq_session"
+SESSION_TTL = 24 * 3600
+phien_dang_nhap: dict[str, dict] = {}
 FOUNDRY_URL = os.environ.get("FOUNDRY_URL", "http://127.0.0.1:5273").rstrip("/")
 QUAN_LY = os.environ.get("FOUNDRY_QUAN_LY", "http://127.0.0.1:5280").rstrip("/")
 FOUNDRY_BIN = shutil.which("foundry") or "/opt/homebrew/bin/foundry"
 CAU_HINH_STUDIO = GOC / ".run" / "studio-config.json"
+TEP_NGUOI_DUNG = GOC / ".run" / "users.json"
 TAI_LIEU_DIR = (GOC / "rag" / "tai-lieu").resolve()
 TEN_MIEN = {f"localhost:{CONG}", f"127.0.0.1:{CONG}"}
+router_engine = RouterEngine(GOC / ".run", foundry_url=FOUNDRY_URL)
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+VAI_TRO = {"admin", "operator", "viewer"}
+QUYEN_THEO_VAI_TRO = {
+    "admin": ["users.manage", "foundry.admin", "models.manage", "agent.prompt", "rag.write", "rag.delete", "chat.use"],
+    "operator": ["models.manage", "rag.write", "chat.use"],
+    "viewer": ["chat.use"],
+}
+
+
+def _bam_mat_khau(mat_khau: str, muoi: str | None = None) -> tuple[str, str]:
+    s = muoi or secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", mat_khau.encode("utf-8"), bytes.fromhex(s), 200_000).hex()
+    return s, dk
+
+
+def _kiem_tra_hash(mat_khau: str, muoi: str, bam: str) -> bool:
+    _, thu = _bam_mat_khau(mat_khau, muoi)
+    return secrets.compare_digest(thu, bam)
+
+
+def _doc_nguoi_dung() -> dict[str, dict]:
+    ds: dict[str, dict] = {}
+    if TEP_NGUOI_DUNG.exists():
+        try:
+            raw = json.loads(TEP_NGUOI_DUNG.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                ds = raw
+        except Exception:
+            ds = {}
+    if ADMIN_USER not in ds:
+        muoi, bam = _bam_mat_khau(ADMIN_DEFAULT_PASSWORD)
+        ds[ADMIN_USER] = {
+            "username": ADMIN_USER,
+            "ten": "Admin chính",
+            "role": "admin",
+            "active": True,
+            "root": True,
+            "salt": muoi,
+            "hash": bam,
+            "ngay_tao": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        }
+        _ghi_nguoi_dung(ds)
+    return ds
+
+
+def _ghi_nguoi_dung(ds: dict[str, dict]):
+    TEP_NGUOI_DUNG.parent.mkdir(parents=True, exist_ok=True)
+    tam = TEP_NGUOI_DUNG.with_suffix(".tam.json")
+    with open(os.open(tam, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+        json.dump(ds, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    tam.replace(TEP_NGUOI_DUNG)
+
+
+def _thong_tin_cong_khai(u: dict) -> dict:
+    return {
+        "username": u["username"],
+        "ten": u.get("ten") or u["username"],
+        "role": u.get("role", "viewer"),
+        "active": bool(u.get("active", True)),
+        "root": bool(u.get("root", False)),
+        "ngay_tao": u.get("ngay_tao", ""),
+        "quyen": QUYEN_THEO_VAI_TRO.get(u.get("role", "viewer"), []),
+    }
+
+
+def _xoa_phien_user(username: str):
+    for k in [k for k, v in phien_dang_nhap.items() if v.get("username") == username]:
+        phien_dang_nhap.pop(k, None)
 
 
 def _host_hop_le(host_header: str) -> bool:
@@ -69,21 +146,48 @@ def _host_hop_le(host_header: str) -> bool:
         return False
 
 
-def _kiem_tra_mat_khau(yeu_cau: Request) -> bool:
-    if not STUDIO_PASSWORD:
-        return True
-    khach = yeu_cau.client.host if yeu_cau.client else ""
-    if khach in ("127.0.0.1", "::1"):
-        return True
+def _user_hien_tai(yeu_cau: Request) -> dict | None:
+    ds = _doc_nguoi_dung()
+    if STUDIO_NO_AUTH:
+        return _thong_tin_cong_khai(ds[ADMIN_USER])
+    tok = yeu_cau.cookies.get(COOKIE_NAME, "")
+    if tok and tok in phien_dang_nhap:
+        info = phien_dang_nhap[tok]
+        if info["exp"] > time.time():
+            u = ds.get(info["username"])
+            if u and u.get("active", True):
+                return _thong_tin_cong_khai(u)
+        phien_dang_nhap.pop(tok, None)
     auth = yeu_cau.headers.get("authorization", "")
-    if not auth.startswith("Basic "):
-        return False
-    try:
-        giai = base64.b64decode(auth[6:]).decode("utf-8")
-        _, _, mk = giai.partition(":")
-        return secrets.compare_digest(mk, STUDIO_PASSWORD)
-    except Exception:
-        return False
+    if auth.startswith("Basic "):
+        try:
+            giai = base64.b64decode(auth[6:]).decode("utf-8")
+            ten_u, _, mk = giai.partition(":")
+            u = ds.get(ten_u.strip().lower())
+            if u and u.get("active", True) and _kiem_tra_hash(mk, u["salt"], u["hash"]):
+                return _thong_tin_cong_khai(u)
+        except Exception:
+            pass
+    return None
+
+
+def _can_quyen(duong: str, method: str) -> set[str] | None:
+    """Trả về tập vai trò được phép gọi endpoint, hoặc None nếu mọi user đã đăng nhập đều được phép."""
+    if duong.startswith("/api/users") or duong == "/api/router/audit":
+        return {"admin"}
+    if duong in {
+        "/api/models/dang-ky", "/api/models/xoa-cache", "/api/models/go-dang-ky",
+        "/api/foundry/config", "/api/agent/prompt", "/api/kien-thuc/tep/xoa",
+        "/api/router/machines", "/api/router/machines/xoa",
+        "/api/router/rules", "/api/router/rules/xoa",
+        "/api/router/keys", "/api/router/keys/trang-thai", "/api/router/keys/xoa",
+    } and method != "GET":
+        return {"admin"}
+    if duong in {"/api/router/machines/probe", "/api/router/benchmarks"} and method != "GET":
+        return {"admin", "operator"}
+    if method != "GET" and (duong.startswith("/api/models/") or duong.startswith("/api/kien-thuc/")):
+        return {"admin", "operator"}
+    return None
 
 
 def _ip_lan() -> str:
@@ -161,19 +265,195 @@ def _parse_json_tail(text: str) -> dict | list:
         return {"raw": text}
 
 
+AUTH_CONG_KHAI = {"/api/auth/me", "/api/auth/login", "/api/auth/logout"}
+
+
 @app.middleware("http")
 async def chan_trang_la(yeu_cau: Request, tiep):
-    """Chỉ nhận yêu cầu từ chính giao diện này, và yêu cầu mật khẩu khi truy cập từ mạng LAN."""
+    """Chỉ nhận yêu cầu từ chính giao diện này, bảo vệ bằng phiên đăng nhập và phân quyền RBAC."""
+    duong = yeu_cau.url.path
+    if duong.startswith("/v1/"):
+        return await tiep(yeu_cau)
     if not _host_hop_le(yeu_cau.headers.get("host", "")):
         return JSONResponse({"loi": "Không được phép"}, 403)
-    if MO_LAN and not _kiem_tra_mat_khau(yeu_cau):
-        return JSONResponse({"loi": "Cần đăng nhập"}, 401, headers={"WWW-Authenticate": 'Basic realm="DTS Foundry Studio"'})
     if yeu_cau.method != "GET" and yeu_cau.headers.get("x-dts") != "1":
         return JSONResponse({"loi": "Không được phép"}, 403)
+    if duong.startswith("/api/") and duong not in AUTH_CONG_KHAI:
+        u = _user_hien_tai(yeu_cau)
+        if not u:
+            return JSONResponse({"loi": "Vui lòng đăng nhập để tiếp tục", "can_dang_nhap": True}, 401)
+        can = _can_quyen(duong, yeu_cau.method)
+        if can and u["role"] not in can:
+            return JSONResponse({"loi": "Bạn không có quyền thực hiện thao tác này"}, 403)
     tra = await tiep(yeu_cau)
     tra.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
     tra.headers["Cache-Control"] = "no-store"
     return tra
+
+
+class YeuCauDangNhap(BaseModel):
+    username: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class YeuCauDoiMatKhau(BaseModel):
+    mat_khau_cu: str = Field(min_length=1, max_length=200)
+    mat_khau_moi: str = Field(min_length=6, max_length=200)
+
+
+class YeuCauTaoUser(BaseModel):
+    username: str = Field(min_length=2, max_length=40)
+    ten: str = Field("", max_length=80)
+    password: str = Field(min_length=6, max_length=200)
+    role: str = "viewer"
+
+
+class YeuCauSuaUser(BaseModel):
+    username: str = Field(min_length=2, max_length=40)
+    ten: str | None = Field(None, max_length=80)
+    role: str | None = None
+    active: bool | None = None
+    password: str = Field("", max_length=200)
+
+
+@app.get("/api/auth/me")
+def auth_me(yeu_cau: Request):
+    u = _user_hien_tai(yeu_cau)
+    if not u:
+        return {"da_dang_nhap": False, "user": None, "bat_buoc": not STUDIO_NO_AUTH}
+    return {"da_dang_nhap": True, "user": u, "bat_buoc": not STUDIO_NO_AUTH}
+
+
+@app.post("/api/auth/login")
+def auth_login(y: YeuCauDangNhap):
+    ds = _doc_nguoi_dung()
+    if STUDIO_NO_AUTH:
+        return {"ok": True, "user": _thong_tin_cong_khai(ds[ADMIN_USER])}
+    uname = y.username.strip().lower()
+    u = ds.get(uname)
+    if not u or not _kiem_tra_hash(y.password, u["salt"], u["hash"]):
+        raise HTTPException(401, "Sai tên đăng nhập hoặc mật khẩu")
+    if not u.get("active", True):
+        raise HTTPException(403, "Tài khoản này đang bị khóa. Liên hệ Admin.")
+    tok = secrets.token_urlsafe(32)
+    phien_dang_nhap[tok] = {"username": uname, "exp": time.time() + SESSION_TTL}
+    now = time.time()
+    for k in [k for k, v in phien_dang_nhap.items() if v["exp"] <= now]:
+        phien_dang_nhap.pop(k, None)
+    res = JSONResponse({"ok": True, "user": _thong_tin_cong_khai(u)})
+    res.set_cookie(COOKIE_NAME, tok, max_age=SESSION_TTL, httponly=True, samesite="lax", path="/")
+    router_engine.log_audit(uname, "auth.login", uname, f"role={u.get('role')}")
+    return res
+
+
+@app.post("/api/auth/logout")
+def auth_logout(yeu_cau: Request):
+    u = _user_hien_tai(yeu_cau)
+    tok = yeu_cau.cookies.get(COOKIE_NAME, "")
+    phien_dang_nhap.pop(tok, None)
+    if u:
+        router_engine.log_audit(u["username"], "auth.logout", u["username"])
+    res = JSONResponse({"ok": True})
+    res.delete_cookie(COOKIE_NAME, path="/")
+    return res
+
+
+@app.post("/api/auth/doi-mat-khau")
+def auth_doi_mat_khau(y: YeuCauDoiMatKhau, yeu_cau: Request):
+    cur = _user_hien_tai(yeu_cau)
+    if not cur:
+        raise HTTPException(401, "Chưa đăng nhập")
+    ds = _doc_nguoi_dung()
+    u = ds[cur["username"]]
+    if not _kiem_tra_hash(y.mat_khau_cu, u["salt"], u["hash"]):
+        raise HTTPException(400, "Mật khẩu hiện tại không đúng")
+    u["salt"], u["hash"] = _bam_mat_khau(y.mat_khau_moi)
+    _ghi_nguoi_dung(ds)
+    return {"ok": True}
+
+
+@app.get("/api/users")
+def ds_nguoi_dung():
+    ds = _doc_nguoi_dung()
+    thu_tu = {"admin": 0, "operator": 1, "viewer": 2}
+    users = sorted((_thong_tin_cong_khai(u) for u in ds.values()),
+                   key=lambda x: (not x["root"], thu_tu.get(x["role"], 9), x["username"]))
+    return {"users": users, "roles": ["admin", "operator", "viewer"]}
+
+
+@app.post("/api/users")
+def tao_nguoi_dung(y: YeuCauTaoUser):
+    uname = y.username.strip().lower()
+    if not re.fullmatch(r"[a-z][a-z0-9._-]{1,39}", uname):
+        raise HTTPException(400, "Tên đăng nhập chỉ dùng chữ thường không dấu, số, . _ - (bắt đầu bằng chữ cái)")
+    if y.role not in VAI_TRO:
+        raise HTTPException(400, "Vai trò phải là admin, operator hoặc viewer")
+    ds = _doc_nguoi_dung()
+    if uname in ds:
+        raise HTTPException(409, f"Tài khoản '{uname}' đã tồn tại")
+    muoi, bam = _bam_mat_khau(y.password)
+    ds[uname] = {
+        "username": uname,
+        "ten": y.ten.strip() or uname,
+        "role": y.role,
+        "active": True,
+        "root": False,
+        "salt": muoi,
+        "hash": bam,
+        "ngay_tao": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+    }
+    _ghi_nguoi_dung(ds)
+    return {"ok": True, "user": _thong_tin_cong_khai(ds[uname])}
+
+
+@app.post("/api/users/cap-nhat")
+def sua_nguoi_dung(y: YeuCauSuaUser, yeu_cau: Request):
+    uname = y.username.strip().lower()
+    ds = _doc_nguoi_dung()
+    if uname not in ds:
+        raise HTTPException(404, "Không thấy tài khoản")
+    u = ds[uname]
+    cur = _user_hien_tai(yeu_cau)
+    if u.get("root"):
+        if y.role is not None and y.role != "admin":
+            raise HTTPException(409, "Không thể hạ quyền tài khoản admin chính")
+        if y.active is False:
+            raise HTTPException(409, "Không thể khóa tài khoản admin chính")
+    if cur and cur["username"] == uname and y.active is False:
+        raise HTTPException(409, "Không thể tự khóa tài khoản đang đăng nhập")
+    if y.ten is not None:
+        u["ten"] = y.ten.strip() or uname
+    if y.role is not None:
+        if y.role not in VAI_TRO:
+            raise HTTPException(400, "Vai trò không hợp lệ")
+        u["role"] = y.role
+    if y.active is not None:
+        u["active"] = y.active
+        if not y.active:
+            _xoa_phien_user(uname)
+    if y.password:
+        if len(y.password) < 6:
+            raise HTTPException(400, "Mật khẩu mới cần tối thiểu 6 ký tự")
+        u["salt"], u["hash"] = _bam_mat_khau(y.password)
+    _ghi_nguoi_dung(ds)
+    return {"ok": True, "user": _thong_tin_cong_khai(u)}
+
+
+@app.post("/api/users/xoa")
+async def xoa_nguoi_dung(yeu_cau: Request):
+    uname = str((await yeu_cau.json()).get("username", "")).strip().lower()
+    ds = _doc_nguoi_dung()
+    if uname not in ds:
+        raise HTTPException(404, "Không thấy tài khoản")
+    if ds[uname].get("root"):
+        raise HTTPException(409, "Không thể xóa tài khoản admin chính")
+    cur = _user_hien_tai(yeu_cau)
+    if cur and cur["username"] == uname:
+        raise HTTPException(409, "Không thể tự xóa tài khoản đang đăng nhập")
+    ds.pop(uname)
+    _xoa_phien_user(uname)
+    _ghi_nguoi_dung(ds)
+    return {"ok": True, "username": uname}
 
 
 @app.exception_handler(HTTPException)
@@ -194,7 +474,7 @@ async def trang():
 
 @app.get("/web/{ten}")
 async def tinh(ten: str):
-    if ten not in {"app.js", "style.css"}:
+    if ten not in {"app.js", "router-ui.js", "style.css", "noventiq-logo.svg", "noventiq-logo-dark.svg", "noventiq-logo.png"}:
         raise HTTPException(404, "Không có file này")
     return FileResponse(GOC / "giao-dien" / "web" / ten)
 
@@ -337,7 +617,7 @@ async def xoa_cache_model(y: YeuCauXoaModel):
     try:
         d = await goi_quan_ly("GET", "/models", 10)
         if y.id in (d.get("dangDung") or []):
-            raise HTTPException(409, "Model này đang phục vụ DTS, hãy chuyển sang model khác trước khi xóa khỏi đĩa")
+            raise HTTPException(409, "Model này đang phục vụ Noventiq, hãy chuyển sang model khác trước khi xóa khỏi đĩa")
         m = next((x for x in d.get("models") or [] if x["id"] == y.id), None)
         if m and m.get("dangNap"):
             await goi_quan_ly("POST", f"/models/{quote(y.id, safe='')}/go", 60)
@@ -353,7 +633,7 @@ async def go_dang_ky_model(y: YeuCauXoaModel):
     try:
         d = await goi_quan_ly("GET", "/models", 10)
         if y.id in (d.get("dangDung") or []):
-            raise HTTPException(409, "Model này đang phục vụ DTS, hãy chuyển sang model khác trước")
+            raise HTTPException(409, "Model này đang phục vụ Noventiq, hãy chuyển sang model khác trước")
     except HTTPException as e:
         if e.status_code == 409:
             raise
@@ -436,7 +716,7 @@ async def lenh_model(lenh: str, yeu_cau: Request):
     if lenh not in {"tai", "nap", "go", "dung-cho-dts"}:
         raise HTTPException(404, "Không có lệnh này")
     if lenh == "dung-cho-dts" and lm_studio():
-        raise HTTPException(409, "DTS đang dùng model của LM Studio. Chạy ./lab.sh dung-foundry trước")
+        raise HTTPException(409, "Noventiq Studio đang dùng model của LM Studio. Chạy ./lab.sh dung-foundry trước")
     ma = (await yeu_cau.json())["id"]
     await goi_quan_ly("POST", f"/models/{quote(ma, safe='')}/{lenh}", 600)
     if lenh == "dung-cho-dts" and (GOC / ".env").exists():
@@ -482,13 +762,22 @@ async def chat(y: YeuCauChat):
         than["chat_template_kwargs"] = {"enable_thinking": False}
 
     async def chay():
-        t0, dau, token = time.monotonic(), None, None
+        t0, dau, token, chunks = time.monotonic(), None, None, 0
+        # Khi đi qua LiteLLM (:4000) mà LiteLLM trỏ về Router (:8100), KHÔNG chiếm slot lần 2 để tránh đếm trùng/deadlock
+        mach, acquired, rid = None, False, None
+        if truc_tiep:
+            candidates, rule_name = router_engine.select_route("noventiq-studio", ten_model)
+            mach = candidates[0] if candidates else {"id": "foundry-local", "max_slots": 2}
+            acquired = await router_engine.acquire_slot(mach, timeout=10.0)
+            rid = router_engine.begin_request("noventiq-studio", ten_model, mach["id"], rule_name)
+        ok_flag, err_msg = False, ""
         try:
             async with httpx.AsyncClient(timeout=300, trust_env=False) as c:
                 async with c.stream("POST", url, json=than, headers=headers) as r:
                     if r.status_code != 200:
                         await r.aread()
                         nguon = "Foundry Local" if truc_tiep else "Gateway"
+                        err_msg = f"{nguon} HTTP {r.status_code}"
                         yield json.dumps({"loi": f"{nguon} trả lỗi {r.status_code}: {r.text[:300]}"}) + "\n"
                         return
                     async for d in r.aiter_lines():
@@ -499,13 +788,28 @@ async def chat(y: YeuCauChat):
                         chu = g["choices"][0]["delta"].get("content") if g.get("choices") else None
                         if chu:
                             dau = dau or time.monotonic()
+                            chunks += 1
                             yield json.dumps({"chu": chu}) + "\n"
             het = time.monotonic()
-            yield json.dumps({"xong": {"giay": round(het - t0, 1), "chu_dau": round((dau or het) - t0, 1), "token": token,
-                                       "toc_do": round(token / (het - dau), 1) if token and dau and het - dau > 0.5 else None}}) + "\n"
+            ok_flag = True
+            tok_final = token or chunks
+            tps = round(tok_final / max(0.05, het - (dau or t0)), 1) if tok_final else None
+            yield json.dumps({"xong": {"giay": round(het - t0, 1), "chu_dau": round((dau or het) - t0, 1), "token": tok_final,
+                                       "toc_do": tps}}) + "\n"
         except httpx.HTTPError as e:
+            err_msg = type(e).__name__
             nguon = "Foundry Local (5273)" if truc_tiep else "Gateway (4000)"
             yield json.dumps({"loi": f"Không gọi được {nguon} ({type(e).__name__})."}) + "\n"
+        finally:
+            if rid and mach:
+                het = time.monotonic()
+                tok_final = token or chunks
+                ttft_ms = ((dau - t0) * 1000) if dau else None
+                tps = (tok_final / max(0.05, het - (dau or t0))) if ok_flag and tok_final else None
+                router_engine.finish_request(rid, ok=ok_flag, ttft_ms=ttft_ms, total_ms=(het - t0) * 1000,
+                                             tokens=tok_final, tok_s=tps, error=err_msg)
+                if acquired:
+                    await router_engine.release_slot(mach["id"])
 
     return StreamingResponse(chay(), media_type="application/x-ndjson")
 
@@ -705,13 +1009,299 @@ async def xoa_tep_tai_lieu(yeu_cau: Request):
     return {"ok": True, "ten": ten}
 
 
+# ---------- Noventiq Multi-Machine AI Router APIs & OpenAI Proxy ----------
+class YeuCauMay(BaseModel):
+    id: str = Field(min_length=2, max_length=64)
+    name: str = Field("", max_length=120)
+    engine: str = Field("Foundry Local", max_length=60)
+    base_url: str = Field(min_length=8, max_length=300)
+    api_key: str = Field("", max_length=300)
+    max_slots: int = Field(2, ge=1, le=64)
+    color: str = Field("", max_length=20)
+    enabled: bool = True
+
+
+class YeuCauLuat(BaseModel):
+    id: str = Field("", max_length=64)
+    name: str = Field(min_length=2, max_length=140)
+    key_pattern: str = Field("*", max_length=120)
+    model_pattern: str = Field("*", max_length=120)
+    targets: list[str] = Field(default_factory=list)
+    strategy: str = "priority"
+    fallback: bool = True
+    enabled: bool = True
+
+
+class YeuCauTaoKey(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    models: list[str] = Field(default_factory=list)
+
+
+class YeuCauBenchmark(BaseModel):
+    machine_id: str = Field(min_length=1, max_length=64)
+    model: str = Field(min_length=1, max_length=200)
+    max_tokens: int = Field(128, ge=16, le=1024)
+
+
+@app.get("/api/router/live")
+async def router_live(window: str = "15m"):
+    if not router_engine.health:
+        await router_engine.probe_all()
+    return router_engine.live_snapshot("now" if window == "now" else "15m")
+
+
+@app.get("/api/router/requests")
+def router_requests(limit: int = 120):
+    items = list(router_engine.requests)[-max(1, min(500, limit)):]
+    items.reverse()
+    return {"requests": items, "in_flight": list(router_engine.in_flight.values())}
+
+
+@app.get("/api/router/machines")
+async def router_machines():
+    if not router_engine.health:
+        await router_engine.probe_all()
+    return {"machines": router_engine.list_machines()}
+
+
+@app.post("/api/router/machines/probe")
+async def router_machines_probe():
+    await router_engine.probe_all()
+    return {"ok": True, "machines": router_engine.list_machines()}
+
+
+@app.post("/api/router/machines")
+async def router_machines_save(y: YeuCauMay, yeu_cau: Request):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{1,63}", y.id.strip()):
+        raise HTTPException(400, "ID máy chỉ dùng chữ không dấu, số, dấu gạch ngang")
+    if not y.base_url.strip().startswith(("http://", "https://")):
+        raise HTTPException(400, "base_url phải bắt đầu bằng http:// hoặc https://")
+    rec = router_engine.upsert_machine(y.model_dump())
+    await router_engine.probe_machine(rec)
+    u = _user_hien_tai(yeu_cau)
+    router_engine.log_audit(u["username"] if u else "admin", "machine.save", rec["id"], rec["base_url"])
+    return {"ok": True, "machine": rec}
+
+
+@app.post("/api/router/machines/xoa")
+async def router_machines_del(yeu_cau: Request):
+    mid = str((await yeu_cau.json()).get("id", "")).strip().lower()
+    if not router_engine.delete_machine(mid):
+        raise HTTPException(404, "Không thấy máy này")
+    u = _user_hien_tai(yeu_cau)
+    router_engine.log_audit(u["username"] if u else "admin", "machine.delete", mid)
+    return {"ok": True}
+
+
+@app.get("/api/router/rules")
+def router_rules():
+    return {"rules": router_engine.list_rules(), "machines": router_engine.list_machines()}
+
+
+@app.post("/api/router/rules")
+def router_rules_save(y: YeuCauLuat, yeu_cau: Request):
+    rec = router_engine.upsert_rule(y.model_dump())
+    u = _user_hien_tai(yeu_cau)
+    router_engine.log_audit(u["username"] if u else "admin", "rule.save", rec["name"], f"{rec['key_pattern']} / {rec['model_pattern']}")
+    return {"ok": True, "rule": rec}
+
+
+@app.post("/api/router/rules/xoa")
+async def router_rules_del(yeu_cau: Request):
+    rid = str((await yeu_cau.json()).get("id", "")).strip()
+    if not router_engine.delete_rule(rid):
+        raise HTTPException(404, "Không thấy luật định tuyến này")
+    u = _user_hien_tai(yeu_cau)
+    router_engine.log_audit(u["username"] if u else "admin", "rule.delete", rid)
+    return {"ok": True}
+
+
+@app.get("/api/router/keys")
+def router_keys():
+    gw_key = router_engine.ensure_gateway_key()
+    return {
+        "keys": router_engine.list_keys(),
+        "endpoint": f"http://{_ip_lan()}:{CONG}/v1",
+        "local_endpoint": f"http://{socket.gethostname()}:{CONG}/v1",
+        "gateway_key": gw_key,
+    }
+
+
+@app.post("/api/router/keys")
+def router_keys_create(y: YeuCauTaoKey, yeu_cau: Request):
+    u = _user_hien_tai(yeu_cau)
+    rec, raw = router_engine.create_key(y.name, u["username"] if u else "admin", y.models)
+    router_engine.log_audit(u["username"] if u else "admin", "apikey.create", rec["name"])
+    return {"ok": True, "key": rec, "secret": raw}
+
+
+@app.post("/api/router/keys/trang-thai")
+async def router_keys_toggle(yeu_cau: Request):
+    d = await yeu_cau.json()
+    if not router_engine.toggle_key(str(d.get("id", "")), bool(d.get("active", True))):
+        raise HTTPException(404, "Không thấy API key")
+    u = _user_hien_tai(yeu_cau)
+    router_engine.log_audit(u["username"] if u else "admin", "apikey.toggle", str(d.get("id", "")), str(bool(d.get("active", True))))
+    return {"ok": True}
+
+
+@app.post("/api/router/keys/xoa")
+async def router_keys_del(yeu_cau: Request):
+    kid = str((await yeu_cau.json()).get("id", "")).strip()
+    if not router_engine.delete_key(kid):
+        raise HTTPException(404, "Không thấy API key")
+    u = _user_hien_tai(yeu_cau)
+    router_engine.log_audit(u["username"] if u else "admin", "apikey.delete", kid)
+    return {"ok": True}
+
+
+@app.get("/api/router/benchmarks")
+def router_benchmarks():
+    return {"benchmarks": router_engine.list_benchmarks(), "machines": router_engine.list_machines()}
+
+
+@app.post("/api/router/benchmarks")
+async def router_benchmarks_run(y: YeuCauBenchmark, yeu_cau: Request):
+    u = _user_hien_tai(yeu_cau)
+    try:
+        rec = await router_engine.run_benchmark(y.machine_id, y.model, y.max_tokens, u["username"] if u else "admin")
+        return {"ok": True, "benchmark": rec}
+    except Exception as e:
+        raise HTTPException(502, str(e))
+
+
+@app.get("/api/router/audit")
+def router_audit(limit: int = 200):
+    return {"audit": router_engine.get_audit(max(1, min(500, limit)))}
+
+
+# ---------- OpenAI-Compatible Multi-Machine Proxy (/v1/*) ----------
+def _xac_thuc_proxy(yeu_cau: Request) -> dict:
+    k = router_engine.verify_api_key(yeu_cau.headers.get("authorization", ""))
+    if not k:
+        raise HTTPException(401, "Invalid or inactive Noventiq Router API key")
+    return k
+
+
+@app.get("/v1/models")
+async def proxy_models(yeu_cau: Request):
+    _xac_thuc_proxy(yeu_cau)
+    if not router_engine.health:
+        await router_engine.probe_all()
+    seen: dict[str, dict] = {}
+    for m in router_engine.list_machines():
+        if not m["enabled"] or m["healthy"] is False:
+            continue
+        for mid in m.get("models") or []:
+            seen.setdefault(mid, {"id": mid, "object": "model", "owned_by": m["name"]})
+    return {"object": "list", "data": list(seen.values())}
+
+
+@app.post("/v1/chat/completions")
+async def proxy_chat_completions(yeu_cau: Request):
+    key_obj = _xac_thuc_proxy(yeu_cau)
+    body = await yeu_cau.json()
+    model = str(body.get("model") or "").strip()
+    if not model:
+        raise HTTPException(400, "Missing 'model'")
+    allowed = key_obj.get("models") or []
+    if allowed and model not in allowed:
+        raise HTTPException(403, f"API key '{key_obj['name']}' is not allowed to use model '{model}'")
+
+    # Nếu LiteLLM chuyển tiếp kèm header x-litellm-key-alias hoặc body.user, hiện tên app gốc trên Live Map
+    caller_name = (
+        yeu_cau.headers.get("x-litellm-key-alias")
+        or yeu_cau.headers.get("x-noventiq-app")
+        or (str(body.get("user")).strip() if body.get("user") else "")
+        or key_obj["name"]
+    )[:48]
+    candidates, rule_name = router_engine.select_route(caller_name, model)
+    if not candidates:
+        raise HTTPException(503, "No enabled upstream machines configured in Noventiq Router")
+
+    is_stream = bool(body.get("stream", False))
+    last_err = "All upstream machines failed"
+
+    for mach in candidates:
+        acquired = await router_engine.acquire_slot(mach, timeout=8.0)
+        if not acquired:
+            last_err = f"Machine {mach['id']} slots full"
+            continue
+        rid = router_engine.begin_request(caller_name, model, mach["id"], rule_name)
+        t0 = time.monotonic()
+        url = f"{mach['base_url'].rstrip('/')}/chat/completions"
+        headers = {"Authorization": f"Bearer {mach.get('api_key') or 'khong-can'}", "Content-Type": "application/json"}
+
+        if is_stream:
+            async def gen(m_ref=mach, r_id=rid, start_t=t0, u_url=url, u_hdr=headers):
+                t_first, tokens, chunks, ok_f, err_s = None, 0, 0, False, ""
+                try:
+                    async with httpx.AsyncClient(timeout=300, trust_env=False) as c:
+                        async with c.stream("POST", u_url, json=body, headers=u_hdr) as r:
+                            if r.status_code != 200:
+                                txt = (await r.aread()).decode(errors="replace")[:300]
+                                err_s = f"HTTP {r.status_code}"
+                                yield f"data: {json.dumps({'error': {'message': txt}})}\n\n"
+                                return
+                            async for ln in r.aiter_lines():
+                                if ln.startswith("data: ") and ln != "data: [DONE]":
+                                    try:
+                                        g = json.loads(ln[6:])
+                                        if g.get("usage") and g["usage"].get("completion_tokens"):
+                                            tokens = g["usage"]["completion_tokens"]
+                                        if g.get("choices") and g["choices"][0].get("delta", {}).get("content"):
+                                            t_first = t_first or time.monotonic()
+                                            chunks += 1
+                                    except Exception:
+                                        pass
+                                yield (ln + "\n").encode("utf-8")
+                    ok_f = True
+                except Exception as e:
+                    err_s = type(e).__name__
+                finally:
+                    t_end = time.monotonic()
+                    tok_f = tokens or chunks
+                    ttft_ms = ((t_first - start_t) * 1000) if t_first else None
+                    tps = (tok_f / max(0.05, t_end - (t_first or start_t))) if ok_f and tok_f else None
+                    router_engine.finish_request(r_id, ok=ok_f, ttft_ms=ttft_ms, total_ms=(t_end - start_t) * 1000,
+                                                 tokens=tok_f, tok_s=tps, error=err_s)
+                    await router_engine.release_slot(m_ref["id"])
+            return StreamingResponse(gen(), media_type="text/event-stream")
+
+        try:
+            async with httpx.AsyncClient(timeout=300, trust_env=False) as c:
+                r = await c.post(url, json=body, headers=headers)
+            t_end = time.monotonic()
+            if r.status_code == 200:
+                res_json = r.json()
+                tok_f = (res_json.get("usage") or {}).get("completion_tokens") or 0
+                tps = (tok_f / max(0.05, t_end - t0)) if tok_f else None
+                router_engine.finish_request(rid, ok=True, ttft_ms=(t_end - t0) * 1000, total_ms=(t_end - t0) * 1000,
+                                             tokens=tok_f, tok_s=tps)
+                await router_engine.release_slot(mach["id"])
+                return JSONResponse(res_json, 200)
+            last_err = f"{mach['id']} HTTP {r.status_code}"
+            router_engine.finish_request(rid, ok=False, total_ms=(t_end - t0) * 1000, error=last_err)
+            await router_engine.release_slot(mach["id"])
+        except Exception as e:
+            last_err = f"{mach['id']}: {type(e).__name__}"
+            router_engine.finish_request(rid, ok=False, total_ms=(time.monotonic() - t0) * 1000, error=last_err)
+            await router_engine.release_slot(mach["id"])
+
+    raise HTTPException(502, last_err)
+
+
 if __name__ == "__main__":
     try:
         theo_doi.bat("agent-framework")
     except Exception:
         pass
-    print(f"DTS Foundry Studio (local): http://localhost:{CONG}")
+    _doc_nguoi_dung()
+    gw_key = router_engine.ensure_gateway_key()
+    print(f"Noventiq Foundry Studio (local): http://localhost:{CONG}")
     if MO_LAN:
-        print(f"DTS Foundry Studio (LAN)  : http://{_ip_lan()}:{CONG}  hoặc  http://{socket.gethostname()}:{CONG}")
-        print(f"Đăng nhập từ máy khác     : user = dts | password = {STUDIO_PASSWORD}")
+        print(f"Noventiq Foundry Studio (LAN)  : http://{_ip_lan()}:{CONG}  hoặc  http://{socket.gethostname()}:{CONG}")
+    print(f"LiteLLM → Router upstream      : http://host.docker.internal:{CONG}/v1  (key: {gw_key})")
+    if not STUDIO_NO_AUTH:
+        print(f"Admin chính                    : user = {ADMIN_USER} (mật khẩu mặc định đã được khởi tạo trong .run/users.json)")
     uvicorn.run(app, host=STUDIO_HOST, port=CONG, log_level="warning")

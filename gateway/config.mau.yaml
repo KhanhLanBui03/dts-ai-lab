@@ -5,7 +5,7 @@ model_list:
     litellm_params:
       model: openai/__CHAT_ID__
       api_base: http://__HOST__:__CONG_CHAT__/v1
-      api_key: khong-can
+      api_key: __KHOA_CHAT__
       timeout: 180
       extra_body: { chat_template_kwargs: { enable_thinking: false } }  # tat-suy-nghi
       # Giá nội bộ giả định để tập chia chi phí, không phải tiền thật

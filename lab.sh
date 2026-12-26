@@ -76,7 +76,12 @@ bat_gateway() {
     local i=0; until docker info >/dev/null 2>&1; do i=$((i+2)); [ $i -ge 180 ] && loi "OrbStack chưa chạy"; sleep 2; done
   fi
   nguon_chat
-  sed -e "s|__CONG_CHAT__|$CONG_CHAT|" -e "s|__CHAT_ID__|$CHAT_ID|" -e "s|__EMBED_ID__|$EMBED_ID|" -e "s|__HOST__|$HOST_AI|" gateway/config.mau.yaml \
+  KHOA_CHAT=khong-can
+  if [ "${USE_NOVENTIQ_ROUTER:-1}" = 1 ] && [ -s .run/router-gateway.key ] && song http://127.0.0.1:8100/; then
+    CONG_CHAT=8100
+    KHOA_CHAT=$(cat .run/router-gateway.key)
+  fi
+  sed -e "s|__CONG_CHAT__|$CONG_CHAT|" -e "s|__KHOA_CHAT__|$KHOA_CHAT|" -e "s|__CHAT_ID__|$CHAT_ID|" -e "s|__EMBED_ID__|$EMBED_ID|" -e "s|__HOST__|$HOST_AI|" gateway/config.mau.yaml \
     | if [ "${TAT_SUY_NGHI:-0}" = 1 ]; then cat; else sed "/tat-suy-nghi/d"; fi > .run/config.yaml
   local doi=0; cmp -s .run/config.yaml gateway/config.yaml || { cat .run/config.yaml > gateway/config.yaml; doi=1; }
   if [ $doi = 1 ] || ! song http://127.0.0.1:4000/health/liveliness; then
