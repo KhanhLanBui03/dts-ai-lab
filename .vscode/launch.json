@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Gỡ lỗi agent",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/agent/chat.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

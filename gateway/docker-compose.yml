@@ -1,0 +1,82 @@
+name: dts-ai-lab
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: litellm
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm"]
+      interval: 5s
+      retries: 20
+
+  presidio-analyzer:
+    image: mcr.microsoft.com/presidio-analyzer:2.2.362
+    restart: unless-stopped
+    environment: { PORT: "3000" }
+
+  presidio-anonymizer:
+    image: mcr.microsoft.com/presidio-anonymizer:2.2.362
+    restart: unless-stopped
+    environment: { PORT: "3000" }
+
+  gateway:
+    image: litellm/litellm:v1.115.0
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports: ["127.0.0.1:4000:4000"]
+    environment:
+      DATABASE_URL: postgresql://litellm:${DB_PASSWORD}@db:5432/litellm
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      UI_PASSWORD: ${UI_PASSWORD:-${LITELLM_MASTER_KEY}}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+      PRESIDIO_ANALYZER_API_BASE: http://presidio-analyzer:3000
+      PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonymizer:3000
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./nhan-dien-vn.json:/app/nhan-dien-vn.json:ro
+    depends_on:
+      db: { condition: service_healthy }
+      presidio-analyzer: { condition: service_started }
+      presidio-anonymizer: { condition: service_started }
+
+  webui:
+    image: openwebui/open-webui:0.14
+    profiles: ["webui"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:8080"]
+    environment:
+      OPENAI_API_BASE_URL: http://gateway:4000/v1
+      OPENAI_API_KEY: ${KEY_WEBUI:-}
+      ENABLE_OLLAMA_API: "false"
+      WEBUI_NAME: "Trợ lý DTS"
+    volumes: [webui:/app/backend/data]
+
+  n8n:
+    image: n8nio/n8n:3.7.5
+    profiles: ["n8n"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes: [n8n:/home/node/.n8n]
+
+  phoenix:
+    image: arizephoenix/phoenix:23.2.0
+    profiles: ["phoenix"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:6006:6006"]
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      # Cổng 6006 chỉ mở trong máy này. Khi dùng chung nhiều người phải bật đăng nhập ("true")
+      PHOENIX_ENABLE_AUTH: "false"
+    volumes: [phoenix:/mnt/data]
+
+volumes: { db: {}, webui: {}, n8n: {}, phoenix: {} }

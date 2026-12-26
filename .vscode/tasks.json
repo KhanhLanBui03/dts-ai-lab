@@ -1,0 +1,236 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Lab 0 - Cài đặt",
+      "type": "shell",
+      "command": "./lab.sh cai-dat",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 1 - Máy chủ model",
+      "type": "shell",
+      "command": "./lab.sh 1",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 2 - AI Gateway",
+      "type": "shell",
+      "command": "./lab.sh 2",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 3 - Che dữ liệu cá nhân",
+      "type": "shell",
+      "command": "./lab.sh 3",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 4 - Công cụ MCP",
+      "type": "shell",
+      "command": "./lab.sh 4",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 5 - Tìm trong tài liệu",
+      "type": "shell",
+      "command": "./lab.sh 5",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 6 - Agent",
+      "type": "shell",
+      "command": "./lab.sh 6",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 7 - Giao diện web",
+      "type": "shell",
+      "command": "./lab.sh 7",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 8 - Nghiệm thu",
+      "type": "shell",
+      "command": "./lab.sh 8",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 10 - LangChain",
+      "type": "shell",
+      "command": "./lab.sh 10",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 11 - n8n",
+      "type": "shell",
+      "command": "./lab.sh 11",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 12 - Dify",
+      "type": "shell",
+      "command": "./lab.sh 12",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 13 - Phoenix",
+      "type": "shell",
+      "command": "./lab.sh 13",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 14 - Cập nhật RAG",
+      "type": "shell",
+      "command": "./lab.sh 14",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 15 - Báo cáo vận hành",
+      "type": "shell",
+      "command": "./lab.sh 15",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Lab 16 - DTS AI Studio",
+      "type": "shell",
+      "command": "./lab.sh 16",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Sao lưu",
+      "type": "shell",
+      "command": "./lab.sh sao-luu",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Trạng thái",
+      "type": "shell",
+      "command": "./lab.sh trang-thai",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Bật tất cả",
+      "type": "shell",
+      "command": "./lab.sh bat",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Tắt tất cả",
+      "type": "shell",
+      "command": "./lab.sh tat",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "Nhật ký lỗi",
+      "type": "shell",
+      "command": "./lab.sh nhat-ky",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    }
+  ]
+}

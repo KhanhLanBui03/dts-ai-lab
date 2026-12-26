@@ -1,0 +1,14 @@
+# Môi trường riêng: langchain-mcp-adapters cần mcp 1.x, còn MCP server của lab dùng mcp 2.x
+[project]
+name = "dts-lab-langchain"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "langchain==1.7.1",
+  "langchain-openai==1.8.11",
+  "langchain-mcp-adapters==0.3.2",
+  "arize-phoenix-otel==0.17.4",
+  "openinference-instrumentation-langchain==0.1.94",
+]
+[tool.uv]
+package = false

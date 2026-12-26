@@ -1,0 +1,6 @@
+{
+  "name": "dts-foundry-server",
+  "private": true,
+  "type": "module",
+  "dependencies": { "foundry-local-sdk": "2.5.0" }
+}

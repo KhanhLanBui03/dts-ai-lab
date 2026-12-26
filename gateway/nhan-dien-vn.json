@@ -1,0 +1,14 @@
+[
+  {
+    "name": "CCCD Viet Nam",
+    "supported_language": "en",
+    "supported_entity": "VN_CCCD",
+    "patterns": [{ "name": "cccd 12 so", "regex": "(?<!\\d)0\\d{11}(?!\\d)", "score": 0.95 }]
+  },
+  {
+    "name": "Dien thoai Viet Nam",
+    "supported_language": "en",
+    "supported_entity": "VN_DIEN_THOAI",
+    "patterns": [{ "name": "di dong", "regex": "(?<!\\d)(?:\\+84|0)(?:[ .-]?\\d){9}(?!\\d)", "score": 0.9 }]
+  }
+]

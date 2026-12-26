@@ -1,0 +1,17 @@
+.venv/
+node_modules/
+.run/
+.env
+.models
+gateway/config.yaml
+rag/chi-muc.npz
+cong-cu/dts.db
+__pycache__/
+.lm-studio
+rag/phien-ban/
+sao-luu/
+.dify/
+.chat-model
+.DS_Store
+**/.DS_Store
+.foundry/

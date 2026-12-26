@@ -1,0 +1,11 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/node_modules": true,
+    ".venv": true,
+    ".run": true
+  },
+  "files.autoSave": "onFocusChange",
+  "workbench.startupEditor": "none"
+}
